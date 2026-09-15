@@ -1,0 +1,105 @@
+---
+title: "Pix QR Code"
+description: "Gere um Pix QR Code dinâmico avulso vinculado a um link de pagamento."
+icon: "qrcode"
+---
+
+Este endpoint gera um **Pix QR Code dinâmico** avulso — útil quando você quer exibir o QR Code
+(ou o código copia e cola) na sua própria interface, sem enviar o cliente para o checkout
+hospedado. A cobrança fica sempre vinculada a um link de pagamento.
+
+## <Icon icon="gears" iconType="solid" /> Como funciona
+
+1. Você chama [`POST /v1/payment/pix-qrcode/generate`](/api-reference/cobrancas/gerar-pix-qr-code) com o valor e a data de expiração.
+2. A resposta traz o `emv` (copia e cola) e a imagem do QR Code em base64.
+3. O cliente paga; o status evolui para `PAGO` e o seu sistema recebe o webhook `payment_link.paid`.
+
+## <Icon icon="clipboard-list" iconType="solid" /> Antes de começar
+
+- Um token de acesso válido.
+- No Sandbox, a baixa do Pix é simulada automaticamente ao gerar a cobrança com valor de
+  **R$ 100,00** — veja [Simular pagamento](/api-reference/simular-pagamento).
+
+## <Icon icon="wand-magic-sparkles" iconType="solid" /> Gere o Pix QR Code
+
+<CodeGroup>
+```bash cURL
+curl --request POST \
+  --url https://api-sandbox.parcelecart.com.br/v1/payment/pix-qrcode/generate \
+  --header 'Authorization: Bearer SEU_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "paymentLink": {
+    "expirationDate": "2026-12-31",
+    "valueLiquid": 15050,
+    "orders": [{ "orderIds": ["PED-1024"] }]
+  }
+}'
+```
+
+```javascript JavaScript
+const res = await fetch('https://api-sandbox.parcelecart.com.br/v1/payment/pix-qrcode/generate', {
+  method: 'POST',
+  headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    paymentLink: { expirationDate: '2026-12-31', valueLiquid: 15050, orders: [{ orderIds: ['PED-1024'] }] },
+  }),
+});
+const pix = await res.json();
+```
+
+```python Python
+import requests
+
+res = requests.post(
+    "https://api-sandbox.parcelecart.com.br/v1/payment/pix-qrcode/generate",
+    headers={"Authorization": f"Bearer {token}"},
+    json={"paymentLink": {"expirationDate": "2026-12-31", "valueLiquid": 15050, "orders": [{"orderIds": ["PED-1024"]}]}},
+)
+pix = res.json()
+```
+</CodeGroup>
+
+<Card title="Testar no playground" icon="play" href="/api-reference/cobrancas/gerar-pix-qr-code" horizontal>
+  Abra `POST /v1/payment/pix-qrcode/generate` na Referência da API e gere um QR Code com o seu token.
+</Card>
+
+## <Icon icon="arrow-down-to-line" iconType="solid" /> Resposta
+
+```json
+{
+  "status": "PENDENTE",
+  "message": "Pagamento registrado mas não capturado",
+  "errors": [],
+  "idPaymentLink": "b49bdff9-9d17-4a5c-b45a-d8a8832c0804",
+  "pixQrCode": {
+    "emv": "00020101021226930014br.gov.bcb.pix2571qrcode-h.pix.example.com.br/...63044B7B",
+    "qrcode": { "base64": "data:image/png;base64,iVBORw0KGgo..." }
+  }
+}
+```
+
+<ResponseField name="pixQrCode.emv" type="string">
+  Código Pix **copia e cola**. Exiba como texto para o cliente colar no app do banco.
+</ResponseField>
+<ResponseField name="pixQrCode.qrcode.base64" type="string">
+  Imagem do QR Code pronta para renderizar (`<img src="data:image/png;base64,...">`).
+</ResponseField>
+<ResponseField name="errors" type="string[]">
+  Pode conter itens **mesmo com HTTP 200**. Verifique sempre o `status` antes de considerar a
+  cobrança criada.
+</ResponseField>
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Boleto e Bolepix" icon="barcode" href="/guias/cobrancas/boleto-e-bolepix">
+    Emita boleto com Pix no mesmo documento.
+  </Card>
+  <Card title="Webhooks" icon="bell" href="/guias/webhooks/visao-geral">
+    Confirme o pagamento sem ficar consultando.
+  </Card>
+  <Card title="Simular pagamento" icon="vial" href="/api-reference/simular-pagamento">
+    Valores que simulam a baixa automática no Sandbox.
+  </Card>
+</CardGroup>

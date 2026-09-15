@@ -1,0 +1,40 @@
+---
+title: "Histórico e reenvio de webhooks"
+description: "Acompanhe os disparos de webhook e force o reenvio de uma entrega que falhou."
+icon: "clock-rotate-left"
+---
+
+O [Portal de Vendas](https://portal.parcelecart.com.br/) registra todos os disparos feitos para
+as URLs de webhook cadastradas — útil quando um evento não chegou e você precisa entender por quê.
+
+## <Icon icon="list-check" iconType="solid" /> Consultar os disparos
+
+<Steps>
+  <Step title="Abra os logs">
+    No Portal, vá em **Logs** → aba **Webhook**. A lista vem ordenada da mais recente para a mais antiga.
+
+    ![Lista de disparos de webhook](/images/reference/f130306-image.png)
+  </Step>
+  <Step title="Leia a linha">
+    Cada linha mostra o status do disparo (sucesso ou falha), a data e hora, o número de
+    tentativas, o evento e a URL de destino.
+  </Step>
+</Steps>
+
+## <Icon icon="rotate-right" iconType="solid" /> Reenviar manualmente
+
+Clique em **Ver mais detalhes** para abrir o painel lateral com os dados da transmissão. Se a
+entrega tiver falhado, clique em **Retentar** para forçar um novo envio.
+
+![Detalhes do webhook com o botão Retentar](/images/reference/390c6fa-image.png)
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Webhooks" icon="bell" href="/guias/webhooks/visao-geral">
+    Política de retentativa e DLQ.
+  </Card>
+  <Card title="Logs da API" icon="list" href="/guias/logs-da-api">
+    Histórico das chamadas REST.
+  </Card>
+</CardGroup>

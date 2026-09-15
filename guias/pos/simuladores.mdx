@@ -1,0 +1,86 @@
+---
+title: "Simuladores PDV e Smart POS"
+description: "Valide sua integração WebSocket em um ambiente controlado antes de ir para produção."
+icon: "display"
+---
+
+Os simuladores da ParceleCart oferecem uma interface web para conectar ao servidor WebSocket e
+reproduzir o fluxo de mensagens de uma transação em tempo real, sem a maquininha física. Dá para
+testar cada resultado — pago, recusado, cancelado — antes de encostar em um terminal.
+
+## <Icon icon="link" iconType="solid" /> Acesse os simuladores
+
+- **Simulador PDV:** [https://ws.parcelecart.com.br/simulador/pdv](https://ws.parcelecart.com.br/simulador/pdv)
+- **Simulador Smart POS:** [https://ws.parcelecart.com.br/simulador/smartpos](https://ws.parcelecart.com.br/simulador/smartpos)
+
+## <Icon icon="plug" iconType="solid" /> Configure a conexão e o token
+
+### Simulador PDV
+
+<Steps>
+  <Step title="URL do socket">
+    `wss://ws.parcelecart.com.br/?token={token}`
+  </Step>
+  <Step title="Bearer Token">
+    Informe o token obtido em [`POST /v1/auth/login`](/api-reference/autenticacao/autenticar-usuario).
+  </Step>
+  <Step title="Número de série">
+    O serial do terminal (tela inicial do Smart POS, prefixo `SN`; ou etiqueta na parte de trás,
+    prefixo `S/N`).
+  </Step>
+  <Step title="Conectar">
+    Clique em **Conectar**.
+  </Step>
+</Steps>
+
+![Tela de conexão do Simulador PDV](/images/reference/37b55ebb7216b48285ed76c3ee6d80b63f902b4cb6884651199a4534d8b64266-image.png)
+
+### Simulador Smart POS
+
+Mesmos passos, mas a URL do socket recebe o parâmetro `x-smartpos-id`:
+
+`wss://ws.parcelecart.com.br/?token={token}&x-smartpos-id={id_smartpos}`
+
+![Tela de conexão do Simulador Smart POS](/images/reference/8e9f0f9954d0ca6c33a6b211fdea25217f146e3c8f343ebbbba5d5bfcca2ad9d-image.png)
+
+## <Icon icon="play" iconType="solid" /> Simule transações
+
+Com o PDV e o Smart POS conectados, preencha o valor e o número de série e clique em **Iniciar
+Transação** para disparar o evento `start_transaction`.
+
+<Frame caption="Simulador PDV — início da transação">
+  ![](/images/reference/8b90bae5b62eb9313e9e808aa5c6a277712ae7ddf7f2bc129f4dce15a4707b9a-image.png)
+</Frame>
+<Frame caption="Simulador Smart POS — início da transação">
+  ![](/images/reference/5f06974654f9b03584d0075089544e9bdd2326fe16615cd5b710bb1b502642c2-image.png)
+</Frame>
+
+Depois, escolha o status em **Status da Resposta** e clique em **Enviar Resposta** para simular o
+retorno:
+
+<Frame caption="Status Pago (PAID)">
+  ![](/images/reference/1c26bdf5e8759fa563e0296b9c7b645d665b38a21b63532e342bc9d80c16d990-image.png)
+</Frame>
+<Frame caption="Status Recusado (DECLINED)">
+  ![](/images/reference/4c13be0b6b43a2a701b644ddfaf09f56c32cd24bd14071123bec91ffdd673829-image.png)
+</Frame>
+<Frame caption="Status Cancelado (CANCELED)">
+  ![](/images/reference/4b4966625f1316feacaaa5ede8c5e00a2a1dd5539f84ff50529a2c285d8f16e5-image.png)
+</Frame>
+
+## <Icon icon="bug-slash" iconType="solid" /> Dicas de depuração
+
+- Abra o console do navegador (aba **Network** → **WS**) para acompanhar os quadros (frames) do WebSocket.
+- Se receber `SmartPOS not found`, verifique se o token e o serial enviados coincidem com o cadastrado.
+- Filtre o log pelo `id` da transação para acompanhar toda a jornada.
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Integração via WebSocket" icon="plug" href="/guias/pos/integracao-websocket">
+    Os eventos e campos com a maquininha real.
+  </Card>
+  <Card title="Testes e go-live" icon="list-check" href="/guias/testes-e-go-live">
+    Checklist antes de solicitar produção.
+  </Card>
+</CardGroup>

@@ -1,0 +1,50 @@
+---
+title: "Cancelar cobrança"
+description: "Cancele um link de pagamento ou uma cobrança avulsa ainda pendente."
+icon: "ban"
+---
+
+Cancelar uma cobrança muda o status para `CANCELADO` e impede que o cliente pague. A regra é
+simples: dá para cancelar o que ainda está pendente.
+
+## <Icon icon="circle-question" iconType="solid" /> O que pode ser cancelado
+
+| Cobrança | Cancela via API? |
+| :-- | :-- |
+| Link de pagamento pendente | Sim |
+| Boleto ou Pix QR Code com status `PENDENTE` | Sim — todos os documentos pendentes do link são cancelados |
+| Cobrança já paga com cartão | Não — [contate o suporte](/suporte) |
+
+## <Icon icon="ban" iconType="solid" /> Cancele
+
+```bash cURL
+curl --request POST \
+  --url https://api-sandbox.parcelecart.com.br/v1/payment-link/cancel/c80115e5-1fcf-4370-a81c-c90530680c35 \
+  --header 'Authorization: Bearer SEU_TOKEN'
+```
+
+```json
+{ "message": "Link de pagamento cancelado com sucesso" }
+```
+
+O `id` no path é o identificador do link de pagamento.
+
+<Card title="Testar no playground" icon="play" href="/api-reference/links-de-pagamento/cancelar-cobranca" horizontal>
+  Abra `POST /v1/payment-link/cancel/{id}` na Referência da API e cancele um link com o seu token.
+</Card>
+
+## <Icon icon="flag-checkered" iconType="solid" /> Depois do cancelamento
+
+- O link fica com status `CANCELADO`.
+- O seu sistema recebe o webhook `payment_link.canceled`.
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Consultar links" icon="magnifying-glass" href="/guias/cobrancas/consultar-links">
+    Confirme o status após o cancelamento.
+  </Card>
+  <Card title="Cobranças" icon="money-bill-wave" href="/guias/cobrancas/visao-geral">
+    As duas formas de cobrar e quando usar cada uma.
+  </Card>
+</CardGroup>

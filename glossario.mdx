@@ -1,0 +1,38 @@
+---
+title: "Glossário"
+description: "Os termos usados nesta documentação e o significado de cada um."
+icon: "book-bookmark"
+---
+
+Os termos que aparecem ao longo da documentação, em ordem do fluxo de uma cobrança. Quando um
+termo tem um nome de campo correspondente na API, ele vem entre `crases`.
+
+| Termo | Significado |
+| :-- | :-- |
+| **Link de pagamento** | URL de checkout hospedada pela ParceleCart. O cliente abre a página e escolhe ali o método (cartão, Pix ou boleto). É a base de toda cobrança: mesmo uma cobrança avulsa fica vinculada a um link internamente. |
+| **Cobrança avulsa** | Boleto, Bolepix, Pix QR Code ou cobrança de cartão emitidos pela sua aplicação, sem usar a página de checkout da ParceleCart. Dá mais controle sobre a experiência e sempre fica vinculada a um link de pagamento. |
+| **Bolepix** | Boleto registrado que traz também um Pix QR Code no mesmo documento. O pagador quita por um dos dois — o que sobrar é baixado automaticamente. |
+| **Pix QR Code** | Cobrança Pix dinâmica e avulsa, com código copia e cola (`emv`) e imagem do QR Code em base64. "Dinâmica" significa que tem valor e vencimento definidos, diferente de uma chave Pix comum. |
+| **Pedido** | Identificação do que está sendo cobrado (`orderIds`), registrada em um link ou em uma venda. Serve para amarrar a cobrança aos itens ou serviços do seu sistema. |
+| **Venda** | Registro de um pagamento aprovado. Nasce quando uma cobrança é paga e é a partir dela que se geram recebíveis e comprovantes. |
+| **Recebível** | Valor que o estabelecimento tem direito de receber por uma venda, já descontadas as taxas. Não é instantâneo: cada meio de pagamento tem seu prazo de liquidação (Pix costuma cair na hora; cartão, conforme o plano de recebimento). |
+| **`clientId` / `clientSecret`** | Par de credenciais do estabelecimento, geradas no Portal de Vendas. O `clientId` identifica a conta; o `clientSecret` é secreto e nunca deve ir para o front-end ou um repositório. |
+| **Token de acesso** | JWT devolvido pelo login, enviado como `Authorization: Bearer <token>` em todas as chamadas. Vale 240 minutos (4 horas); depois disso, renove com `POST /v1/auth/refresh-token`. |
+| **Sandbox (Homologação)** | Ambiente de testes, em `api-sandbox.parcelecart.com.br`. Reproduz o comportamento da API sem qualquer efeito financeiro. |
+| **Produção** | Ambiente real, em `api.parcelecart.com.br`, com movimentação financeira. As credenciais são liberadas após a homologação da integração. |
+| **Homologação** | Processo de validação da integração com o time técnico da ParceleCart antes de liberar as credenciais de produção. |
+| **Portal de Vendas** | Painel web da ParceleCart (`portal.parcelecart.com.br`), onde se geram credenciais, configuram-se webhooks e consultam-se logs. |
+| **Maquininha Smart POS / TEF** | Terminal físico de pagamento controlado pelo seu sistema em tempo real via WebSocket. TEF (Transferência Eletrônica de Fundos) é o nome do padrão dessa integração. |
+| **Canal (`typeOfSale`)** | Origem da venda: `LINK` (checkout de um link de pagamento) ou `POS` (maquininha Smart POS). |
+| **Disparo** | Cada tentativa de envio de um webhook para a URL cadastrada. Um mesmo evento pode gerar vários disparos se houver retentativa. |
+| **Retentativa** | Novo disparo de um webhook depois de uma falha de entrega. A ParceleCart faz até 5 retentativas, com 30 segundos de intervalo. |
+| **DLQ** | *Dead Letter Queue* — fila de tratamento de erros para onde vão os webhooks que não foram entregues após as 5 retentativas. Em produção, se mais de 500 eventos caírem na DLQ, o webhook é desativado e o gestor é avisado por e-mail. |
+| **Centavos** | Unidade dos valores nas **requisições** (número inteiro): R$ 150,50 é enviado como `15050`. |
+| **Reais** | Unidade dos valores nas **respostas** (número decimal): o mesmo valor volta como `150.5`. |
+| **CET** | *Custo Efetivo Total* — o custo de uma condição de parcelamento expresso como percentual, somando juros e demais encargos que incidem sobre o valor original. É o número que permite comparar duas condições de forma justa: no simulador de taxas, cada linha de `CREDIT_CARD` traz o seu `total_effective_cost` (à vista costuma ser o menor; quanto mais parcelas, maior o CET). Pix e débito têm CET baixo ou zero. |
+| **Taxa de operação** | Valor que a ParceleCart cobra para processar um pagamento. Pode ser repassada ao pagador (o valor final no checkout é o valor original mais a taxa) — é isso que o simulador de taxas calcula. |
+| **Formato relay** | Estrutura de paginação usada pelas listagens (`/v1/payment-link/list`, `/v1/sale/list`). A resposta traz um objeto `pageInfo` com os metadados (`hasNextPage`, `totalPages`…) e um array `edges`, em que cada item é um par `{ cursor, node }` — o `node` é o registro em si. O nome vem da especificação Relay do GraphQL. |
+| **Cursor** | Marcador opaco de posição dentro de uma listagem no formato relay. Vem em cada `edge` e não deve ser interpretado — só repassado. |
+| **Janela de datas** | Conjunto de parâmetros obrigatórios (`startDate`, `endDate`, `startTime`, `endTime`) que toda listagem exige para delimitar o período consultado. |
+| **Envelope de erro** | Corpo padrão devolvido quando uma requisição falha: `{ message: string[], statusCode, path }`. O `message` é sempre uma lista, mesmo com um único item. |
+| **Idempotência** | Propriedade de processar o mesmo evento mais de uma vez sem efeito colateral. Importa nos webhooks: use o `id_ref` para reconhecer um evento repetido e ignorá-lo. |

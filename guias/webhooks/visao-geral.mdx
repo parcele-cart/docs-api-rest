@@ -1,0 +1,91 @@
+---
+title: "Webhooks"
+description: "Notificações automáticas para cada mudança de status de cobranças, vendas e pagamentos."
+icon: "bell"
+---
+
+Webhooks são requisições **HTTP POST** que a ParceleCart envia ao seu servidor sempre que um
+evento relevante acontece — um link é pago, uma venda é confirmada, um pagamento é estornado.
+O seu sistema reage no momento em que a coisa acontece, sem ficar consultando a API de tempos
+em tempos.
+
+<Warning>
+  Os webhooks são gerenciados **somente pelo Portal de Vendas**. Não há endpoint de API para
+  criar ou editar webhooks. Veja [Configurar no Portal](/guias/webhooks/configurar-no-portal).
+</Warning>
+
+## <Icon icon="list" iconType="solid" /> Eventos disponíveis
+
+| Evento | Quando dispara |
+| :-- | :-- |
+| `payment_link.created` | Link de pagamento criado (pendente) |
+| `payment_link.processing` | Link de pagamento em processamento |
+| `payment_link.paid` | Link de pagamento pago |
+| `payment_link.expired` | Link de pagamento expirado |
+| `payment_link.canceled` | Link de pagamento cancelado |
+| `payment_link.refunded` | Link de pagamento estornado |
+| `sale.created` | Venda iniciada |
+| `sale.confirmed` | Venda confirmada |
+| `sale.voided` | Venda desfeita |
+| `sale.denied` | Venda negada |
+| `sale.refunded` | Venda estornada |
+
+## <Icon icon="code" iconType="solid" /> Estrutura do payload
+
+```json
+{
+  "id_establishment": "0723eec8-c890-4e63-a74b-77e7fc4cd9fe",
+  "id_ref": "545c710a-90c8-40aa-bedc-a885e0882a36",
+  "eventName": "payment_link.paid",
+  "payment": {
+    "method": "BOLETO",
+    "status": "PAGO",
+    "type": "LINK"
+  }
+}
+```
+
+| Campo | Tipo | Descrição |
+| :-- | :-- | :-- |
+| `id_establishment` | string | ID do estabelecimento |
+| `id_ref` | string | Identificador único da transação na ParceleCart |
+| `eventName` | string | Nome do evento (tabela acima) |
+| `payment.method` | string | `Débito`, `Crédito à vista`, `Crédito parcelado`, `Pix`, `Boleto` |
+| `payment.status` | string | Link: `PENDENTE`, `PROCESSANDO`, `PAGO`, `CANCELADO`, `ESTORNADO`. Venda: `PENDENTE`, `CONFIRMADA`, `NEGADA`, `ESTORNADA`, `DESFEITA` |
+| `payment.type` | string | Canal: `POS` (maquininha) ou `LINK` (link de pagamento) |
+
+## <Icon icon="rotate" iconType="solid" /> Entrega, retentativas e DLQ
+
+<Warning>
+  Se o seu servidor não responder **2xx**, a ParceleCart tenta reenviar **até 5 vezes
+  consecutivas, com 30 segundos de intervalo**. Esgotadas as tentativas, o evento vai para a
+  fila de tratamento de erros (DLQ).
+
+  Em **Produção**, se mais de **500 transações** forem para a DLQ, o webhook é **desativado
+  automaticamente** e o gestor responsável recebe um e-mail.
+</Warning>
+
+## <Icon icon="lightbulb" iconType="solid" /> Boas práticas
+
+- Responda `200` o mais rápido possível; processe o evento de forma assíncrona.
+- Trate o mesmo `id_ref` de forma **idempotente** — o mesmo evento pode chegar mais de uma vez.
+- Valide a origem da requisição (por exemplo, com um header customizado configurado no Portal).
+
+<Tip>
+  Webhook é um complemento, não a única fonte de verdade. Mantenha uma consulta de status como
+  rede de segurança para os casos raros em que um evento não chega.
+</Tip>
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Configurar no Portal" icon="gear" href="/guias/webhooks/configurar-no-portal">
+    Cadastrar URL, método e eventos.
+  </Card>
+  <Card title="Histórico e reenvio" icon="clock-rotate-left" href="/guias/webhooks/historico-e-reenvio">
+    Ver disparos e reenviar manualmente.
+  </Card>
+  <Card title="Ciclo de status" icon="arrows-rotate" href="/guias/conceitos/ciclo-de-status">
+    Qual status dispara cada evento.
+  </Card>
+</CardGroup>

@@ -1,0 +1,124 @@
+---
+title: "Boleto e Bolepix"
+description: "Emita um boleto bancário registrado, com ou sem Pix QR Code no mesmo documento."
+icon: "barcode"
+---
+
+Este endpoint emite um **boleto registrado**. Com `showPixOnPDF: true`, o PDF também traz um Pix
+QR Code — o formato conhecido como **Bolepix**, em que o cliente escolhe pagar por boleto ou por
+Pix no mesmo documento. A cobrança fica sempre vinculada a um link de pagamento.
+
+## <Icon icon="gears" iconType="solid" /> Como funciona
+
+1. Você chama [`POST /v1/payment-link/add-payment-boleto-pix`](/api-reference/cobrancas/gerar-boleto-bolepix) com os dados do pagador e da cobrança.
+2. A resposta traz a linha digitável, o código de barras, o `emv` do Pix e os documentos (PDF e imagens).
+3. O cliente paga; o status evolui para `PAGO` e o seu sistema recebe o webhook.
+
+## <Icon icon="clipboard-list" iconType="solid" /> Antes de começar
+
+- Um token de acesso válido.
+- Os dados do pagador (nome, e-mail, CPF/CNPJ). São **dados sensíveis** — colete em ambiente seguro.
+- No Sandbox, a baixa é simulada automaticamente pelo valor da cobrança — veja
+  [Simular pagamento](/api-reference/simular-pagamento).
+
+## <Icon icon="wand-magic-sparkles" iconType="solid" /> Emita o boleto
+
+<Steps>
+  <Step title="Monte o corpo">
+    O corpo tem dois objetos: `customer` e `payment`.
+
+    **`customer`** — `name`, `email`, `document` obrigatórios; `ip` e `address` opcionais (se
+    enviar `address`, todos os subcampos são obrigatórios).
+
+    **`payment`:**
+
+    | Campo | Obrigatório | Descrição |
+    | :-- | :-- | :-- |
+    | `dueDate` | Sim | Vencimento, `AAAA-MM-DD` |
+    | `valueLiquid` | Sim | Valor **em centavos** (mínimo `500`) |
+    | `orders` | Não | Pedidos |
+    | `showPixOnPDF` | Sim | Renderiza o Pix QR Code no PDF (padrão `true`) |
+    | `showDocument` | Sim | Gera o PDF do boleto (padrão `true`) |
+    | `showImagesBase64` | Sim | Retorna as imagens em base64 (padrão `true`) |
+  </Step>
+  <Step title="Envie a requisição">
+    ```bash cURL
+    curl --request POST \
+      --url https://api-sandbox.parcelecart.com.br/v1/payment-link/add-payment-boleto-pix \
+      --header 'Authorization: Bearer SEU_TOKEN' \
+      --header 'Content-Type: application/json' \
+      --data '{
+      "customer": {
+        "name": "João José da Silva",
+        "email": "joao.silva@example.com",
+        "document": "23568162083"
+      },
+      "payment": {
+        "dueDate": "2026-12-29",
+        "valueLiquid": 15050,
+        "showPixOnPDF": true,
+        "showDocument": true,
+        "showImagesBase64": true
+      }
+    }'
+    ```
+  </Step>
+</Steps>
+
+<Card title="Testar no playground" icon="play" href="/api-reference/cobrancas/gerar-boleto-bolepix" horizontal>
+  Abra `POST /v1/payment-link/add-payment-boleto-pix` na Referência da API e emita um boleto com o seu token.
+</Card>
+
+## <Icon icon="arrow-down-to-line" iconType="solid" /> Resposta
+
+A resposta é aninhada. Os campos mais usados:
+
+<ResponseField name="paymentLink.chargeDocument.urlPdf" type="string">
+  URL do PDF do boleto.
+</ResponseField>
+<ResponseField name="paymentLink.imageBase64.boleto" type="string">
+  Imagem do boleto em base64.
+</ResponseField>
+<ResponseField name="paymentLink.imageBase64.qrCode.pix" type="string">
+  QR Code Pix em base64.
+</ResponseField>
+<ResponseField name="payment.boleto.bankLine" type="string">
+  Linha digitável do boleto.
+</ResponseField>
+<ResponseField name="payment.boleto.barCode" type="string">
+  Código de barras.
+</ResponseField>
+<ResponseField name="payment.pix.emv" type="string">
+  Código Pix copia e cola.
+</ResponseField>
+<ResponseField name="status" type="string">
+  `PENDENTE` enquanto o pagamento não é capturado. `errors` pode trazer itens mesmo com HTTP 200.
+</ResponseField>
+
+## <Icon icon="circle-exclamation" iconType="solid" /> Casos especiais
+
+<Warning>
+  Valor mínimo de **R$ 5,00** (`500` centavos) para boleto.
+</Warning>
+<Warning>
+  Por causa do prazo de compensação bancária, o `dueDate` é ajustado para até **dois dias úteis
+  antes** da data de expiração do link de pagamento.
+</Warning>
+
+<Tip>
+  Envie CPF/CNPJ apenas com números, sem pontuação.
+</Tip>
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Pix QR Code" icon="qrcode" href="/guias/cobrancas/pix-qr-code">
+    Só o Pix, sem boleto.
+  </Card>
+  <Card title="Comprovante em PDF" icon="file-pdf" href="/guias/cobrancas/comprovante-pdf">
+    Comprovante depois do pagamento.
+  </Card>
+  <Card title="Simular pagamento" icon="vial" href="/api-reference/simular-pagamento">
+    Valores que simulam a baixa via boleto ou via Bolepix no Sandbox.
+  </Card>
+</CardGroup>

@@ -1,0 +1,59 @@
+---
+title: "Valores monetários"
+description: "Requisições em centavos, respostas em reais e as restrições de valor por método."
+icon: "coins"
+---
+
+Se você lê só uma seção da documentação, que seja esta. É a fonte número um de bugs em
+integrações de pagamento.
+
+<Warning>
+  **Regra de ouro:** você envia valores **em centavos** (número inteiro) nas requisições e recebe
+  valores **em reais** (decimal) nas respostas. Enviar reais onde se espera centavos gera uma
+  cobrança 100 vezes maior.
+</Warning>
+
+## <Icon icon="table-cells" iconType="solid" /> Exemplos
+
+| Valor | No request | Na resposta |
+| :-- | :-- | :-- |
+| R$ 150,50 | `15050` | `150.5` |
+| R$ 5,00 | `500` | `5.0` |
+| R$ 1.203,99 | `120399` | `1203.99` |
+
+Campos afetados no request: `valueLiquid`, `valueBrute`, `value` (simulador), `payment.valueLiquid`.
+
+## <Icon icon="right-left" iconType="solid" /> Converter reais para centavos
+
+<CodeGroup>
+```javascript JavaScript
+const centavos = Math.round(reais * 100);
+```
+
+```python Python
+centavos = round(reais * 100)
+```
+
+```php PHP
+$centavos = (int) round($reais * 100);
+```
+</CodeGroup>
+
+## <Icon icon="ruler" iconType="solid" /> Restrições por método
+
+| Método | Restrição |
+| :-- | :-- |
+| Boleto / Bolepix | Valor mínimo de **R$ 5,00** (`500`) |
+| Cartão de crédito | Parcelamento de 1 a 18x (`payment.installment`, padrão `18`) |
+| Simulador de taxas | Devolve as condições de crédito de 1x até o máximo permitido |
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Simulador de taxas" icon="calculator" href="/guias/simulador-de-taxas">
+    Calcule parcelas e CET antes de exibir no checkout.
+  </Card>
+  <Card title="Link de pagamento" icon="link" href="/guias/cobrancas/link-de-pagamento">
+    O campo `valueLiquid` na prática.
+  </Card>
+</CardGroup>

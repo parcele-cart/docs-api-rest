@@ -1,0 +1,104 @@
+---
+title: "Autenticação"
+description: "Gere o token de acesso com clientId e clientSecret e renove-o antes de expirar."
+icon: "key"
+---
+
+A autenticação da ParceleCart tem só duas peças: um par de credenciais e um token que você
+renova de tempos em tempos. Toda requisição à API — exceto o próprio login e a renovação de
+token — precisa de um **token de acesso JWT** no cabeçalho `Authorization`.
+
+```http
+Authorization: Bearer <token>
+```
+
+## <Icon icon="id-card" iconType="solid" /> Obtenha suas credenciais
+
+O `clientId` e o `clientSecret` são criados e gerenciados no
+[Portal de Vendas](https://portal.parcelecart.com.br/), em **Configurações do Estabelecimento**.
+
+<Info>
+  Não tem acesso ao Portal de Vendas? [Fale com a ParceleCart](https://www.parcelecart.com.br/contato).
+</Info>
+
+<Warning>
+  O `clientId` e o `clientSecret` concedem acesso à sua conta. Guarde-os em local seguro e nunca
+  os exponha em repositórios de código, aplicativos ou no front-end.
+</Warning>
+
+## <Icon icon="unlock-keyhole" iconType="solid" /> Gere o token
+
+<Steps>
+  <Step title="Envie as credenciais">
+    ```bash cURL
+    curl --request POST \
+      --url https://api-sandbox.parcelecart.com.br/v1/auth/login \
+      --header 'Content-Type: application/json' \
+      --data '{ "clientId": "SEU_CLIENT_ID", "clientSecret": "SEU_CLIENT_SECRET" }'
+    ```
+  </Step>
+  <Step title="Guarde o token">
+    ```json
+    { "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." }
+    ```
+  </Step>
+  <Step title="Use o token nas próximas chamadas">
+    Envie `Authorization: Bearer <token>` em todas as demais requisições.
+  </Step>
+</Steps>
+
+<Card title="Testar no playground" icon="play" href="/api-reference/autenticacao/autenticar-usuario" horizontal>
+  Abra `POST /v1/auth/login` na Referência da API e gere um token de verdade direto do navegador.
+</Card>
+
+## <Icon icon="arrows-rotate" iconType="solid" /> Renove o token
+
+O token vale **240 minutos** (4 horas). Antes de expirar, renove-o com
+[`POST /v1/auth/refresh-token`](/api-reference/autenticacao/renovar-token) enviando o token atual:
+
+```bash cURL
+curl --request POST \
+  --url https://api-sandbox.parcelecart.com.br/v1/auth/refresh-token \
+  --header 'Content-Type: application/json' \
+  --data '{ "token": "SEU_TOKEN_ATUAL" }'
+```
+
+```json
+{
+  "newToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "message": "Token renovado com sucesso.",
+  "isValidRequest": true
+}
+```
+
+<Card title="Testar no playground" icon="play" href="/api-reference/autenticacao/renovar-token" horizontal>
+  Abra `POST /v1/auth/refresh-token` na Referência da API.
+</Card>
+
+<Note>
+  Se o token informado ainda estiver válido, a resposta devolve **o mesmo token** em `newToken` e
+  nenhum novo token é gerado.
+</Note>
+
+<Tip>
+  Em vez de agendar a renovação pelo relógio, uma abordagem simples é reagir ao `401`: quando uma
+  chamada falhar por token expirado, faça o login de novo para obter um token e repita a
+  requisição uma vez.
+</Tip>
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Ambientes e Sandbox" icon="server" href="/guias/ambientes-e-sandbox">
+    URLs base e diferenças entre Homologação e Produção.
+  </Card>
+  <Card title="Formato de erros" icon="triangle-exclamation" href="/guias/conceitos/formato-de-erros">
+    Como a API sinaliza token ausente, inválido ou expirado.
+  </Card>
+  <Card title="Referência: renovar token" icon="code" href="/api-reference/autenticacao/renovar-token">
+    Endpoint de renovação no playground.
+  </Card>
+  <Card title="Primeiros passos" icon="rocket" href="/guias/primeiros-passos">
+    Do login à primeira cobrança.
+  </Card>
+</CardGroup>

@@ -1,0 +1,67 @@
+---
+title: "Ciclo de status"
+description: "Todos os status de link de pagamento e de venda, com as transições e os webhooks que as acompanham."
+icon: "arrows-rotate"
+---
+
+Os status são devolvidos pela API **em português e em maiúsculas**, exatamente como aparecem nas
+tabelas abaixo. Não traduza esses valores no seu código — compare sempre com a string original.
+
+## <Icon icon="link" iconType="solid" /> Status do link de pagamento
+
+| Status | Significado | Terminal? | Webhook |
+| :-- | :-- | :-- | :-- |
+| `PENDENTE` | Link criado, aguardando pagamento | Não | `payment_link.created` |
+| `PROCESSANDO` | Pagamento em processamento | Não | `payment_link.processing` |
+| `PAGO` | Pago com sucesso | Sim | `payment_link.paid` |
+| `EXPIRADO` | Não pago dentro do prazo | Sim | `payment_link.expired` |
+| `CANCELADO` | Cancelado pelo estabelecimento | Sim | `payment_link.canceled` |
+| `ESTORNADA` | Valor estornado ao pagador | Sim | `payment_link.refunded` |
+
+```mermaid
+stateDiagram-v2
+    [*] --> PENDENTE
+    PENDENTE --> PROCESSANDO
+    PENDENTE --> EXPIRADO
+    PENDENTE --> CANCELADO
+    PROCESSANDO --> PAGO
+    PROCESSANDO --> PENDENTE
+    PAGO --> ESTORNADA
+```
+
+## <Icon icon="chart-line" iconType="solid" /> Status da venda
+
+| Status | Significado | Webhook |
+| :-- | :-- | :-- |
+| `PENDENTE` | Venda iniciada, aguardando confirmação | `sale.created` |
+| `CONFIRMADA` | Venda confirmada | `sale.confirmed` |
+| `DESFEITA` | Venda desfeita antes da liquidação | `sale.voided` |
+| `NEGADA` | Pagamento negado | `sale.denied` |
+| `ESTORNADA` | Venda estornada | `sale.refunded` |
+
+```mermaid
+stateDiagram-v2
+    [*] --> PENDENTE
+    PENDENTE --> CONFIRMADA
+    PENDENTE --> NEGADA
+    CONFIRMADA --> DESFEITA
+    CONFIRMADA --> ESTORNADA
+```
+
+<Note>
+  No **payload do webhook**, o campo `payment.status` usa um vocabulário próprio:
+  `PENDENTE`, `PROCESSANDO`, `PAGO`, `CANCELADO`, `ESTORNADO` para link;
+  `PENDENTE`, `CONFIRMADA`, `NEGADA`, `ESTORNADA`, `DESFEITA` para venda. Veja
+  [Webhooks](/guias/webhooks/visao-geral).
+</Note>
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Webhooks" icon="bell" href="/guias/webhooks/visao-geral">
+    Os 11 eventos e a estrutura do payload.
+  </Card>
+  <Card title="Consultar links" icon="magnifying-glass" href="/guias/cobrancas/consultar-links">
+    Filtrar links por status e período.
+  </Card>
+</CardGroup>

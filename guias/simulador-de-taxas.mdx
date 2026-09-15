@@ -1,0 +1,69 @@
+---
+title: "Simulador de taxas"
+description: "Calcule parcelas, taxas e Custo Efetivo Total antes de exibir as condições no checkout."
+icon: "calculator"
+---
+
+Alguns meios de pagamento têm taxas repassadas ao pagador — o valor final é o valor do
+produto/serviço mais as taxas de operação. Para exibir esses valores no seu checkout sem risco
+de divergência, consulte-os antes com
+[`POST /v1/simulator/consult-payment-fees`](/api-reference/simulador/simular-taxas). Uma chamada
+devolve todas as condições de uma vez: à vista, cada número de parcelas, débito e Pix.
+
+## <Icon icon="calculator" iconType="solid" /> Simular
+
+| Campo | Obrigatório | Descrição |
+| :-- | :-- | :-- |
+| `value` | Não | Valor a simular, **em centavos** |
+| `typeOut` | Sim | `PRICE` (resposta em reais) ou `CENTS` (resposta em centavos) |
+
+```bash cURL
+curl --request POST \
+  --url https://api-sandbox.parcelecart.com.br/v1/simulator/consult-payment-fees \
+  --header 'Authorization: Bearer SEU_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{ "value": 10904, "typeOut": "PRICE" }'
+```
+
+<Card title="Testar no playground" icon="play" href="/api-reference/simulador/simular-taxas" horizontal>
+  Abra `POST /v1/simulator/consult-payment-fees` na Referência da API e simule as condições com o seu token.
+</Card>
+
+## <Icon icon="arrow-down-to-line" iconType="solid" /> Resposta
+
+```json
+{
+  "CREDIT_CARD": [
+    { "installment_amount": 112.23, "original_amount": 109.04, "installment": 1, "total_amount": 112.23, "total_effective_cost": 2.93 },
+    { "installment_amount": 57.85, "original_amount": 109.04, "installment": 2, "total_amount": 115.70, "total_effective_cost": 3.05 }
+  ],
+  "PIX": { "installment_amount": 109.04, "original_amount": 109.04, "installment": 1, "total_amount": 109.04, "total_effective_cost": 0 },
+  "DEBIT": { "installment_amount": 109.64, "original_amount": 109.04, "installment": 1, "total_amount": 109.64, "total_effective_cost": 0.6 }
+}
+```
+
+| Campo | Descrição |
+| :-- | :-- |
+| `CREDIT_CARD` | **Array** com uma condição por número de parcelas (1x até o máximo permitido) |
+| `DEBIT` / `PIX` | **Objeto** único |
+| `installment_amount` | Valor de cada parcela |
+| `original_amount` | Valor original informado |
+| `total_amount` | Valor total com taxas |
+| `total_effective_cost` | Custo Efetivo Total (CET) da condição, em percentual |
+
+<Tip>
+  O **CET** (`total_effective_cost`) é o número para comparar condições: some juros e encargos
+  sobre o valor original e você tem o custo real de cada parcelamento. Costuma crescer com o
+  número de parcelas. Veja a definição completa no [Glossário](/glossario).
+</Tip>
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Cartão de crédito" icon="credit-card" href="/guias/cobrancas/cartao-de-credito">
+    Cobrar com o parcelamento simulado.
+  </Card>
+  <Card title="Valores monetários" icon="coins" href="/guias/conceitos/valores-monetarios">
+    Centavos no request, reais na resposta.
+  </Card>
+</CardGroup>

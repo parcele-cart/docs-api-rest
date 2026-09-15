@@ -1,0 +1,44 @@
+---
+title: "Ambientes e Sandbox"
+description: "URLs base de Homologação e Produção e como o Sandbox se comporta."
+icon: "server"
+---
+
+A ParceleCart tem dois ambientes independentes, cada um com suas próprias credenciais. Você
+desenvolve e testa à vontade no Sandbox; a Produção entra só quando a integração estiver pronta.
+
+| Ambiente | URL base | Uso |
+| :-- | :-- | :-- |
+| **Sandbox (Homologação)** | `https://api-sandbox.parcelecart.com.br` | Testar e validar a integração sem afetar dados reais. |
+| **Produção** | `https://api.parcelecart.com.br` | Operação real, com movimentação financeira. |
+
+Para WebSocket (maquininha Smart POS), veja as URLs em
+[Integração via WebSocket](/guias/pos/integracao-websocket).
+
+## <Icon icon="flask" iconType="solid" /> Sandbox
+
+No Sandbox você cria links, gera cobranças e simula pagamentos sem qualquer efeito financeiro.
+Os pagamentos de teste usam [cartões de teste](/api-reference/simular-pagamento); a baixa de
+Pix e boleto é simulada automaticamente pelo valor da cobrança — veja
+[Simular pagamento](/api-reference/simular-pagamento).
+
+## <Icon icon="circle-check" iconType="solid" /> Produção
+
+<Note>
+  As credenciais de produção são liberadas **após a homologação da integração** com o time
+  técnico da ParceleCart. Solicite a homologação pelo e-mail
+  [homologacao@parcelecart.com.br](mailto:homologacao@parcelecart.com.br).
+</Note>
+
+Antes de solicitar produção, percorra o [checklist de homologação](/guias/testes-e-go-live).
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Autenticação" icon="key" href="/guias/autenticacao">
+    Gere o token de acesso de cada ambiente.
+  </Card>
+  <Card title="Testes e go-live" icon="list-check" href="/guias/testes-e-go-live">
+    O que validar no Sandbox antes de ir para produção.
+  </Card>
+</CardGroup>

@@ -1,0 +1,40 @@
+---
+title: "Logs da API"
+description: "Audite as chamadas que o seu sistema fez às APIs da ParceleCart pelo Portal de Vendas."
+icon: "rectangle-list"
+---
+
+Os logs de API registram as requisições feitas pelo seu sistema, o que ajuda a identificar
+divergências e validar o fluxo de integração. É o primeiro lugar para olhar quando "funcionava
+ontem". A consulta é feita pelo [Portal de Vendas](https://portal.parcelecart.com.br/) — não há
+endpoint de API para isso.
+
+## <Icon icon="list-check" iconType="solid" /> Consultar os logs
+
+<Steps>
+  <Step title="Abra os logs">
+    No Portal, vá em **Logs** → aba **API**. Os registros vêm do mais recente para o mais antigo.
+
+    ![Lista de logs da API](/images/reference/efe52b9-image.png)
+  </Step>
+  <Step title="Leia a linha">
+    Cada linha mostra o código de resposta HTTP (ex.: `200`, `400`, `401`), a data e hora, a API
+    chamada, o método (`GET`, `POST`) e o endpoint.
+  </Step>
+  <Step title="Veja os detalhes">
+    Clique em **Ver mais detalhes** para ver o payload enviado e a resposta retornada.
+
+    ![Detalhes de uma chamada de API](/images/reference/16b9b27-image.png)
+  </Step>
+</Steps>
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Formato de erros" icon="triangle-exclamation" href="/guias/conceitos/formato-de-erros">
+    Interpretar os códigos e mensagens.
+  </Card>
+  <Card title="Histórico de webhooks" icon="clock-rotate-left" href="/guias/webhooks/historico-e-reenvio">
+    Logs dos disparos de webhook.
+  </Card>
+</CardGroup>

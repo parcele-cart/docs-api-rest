@@ -1,0 +1,70 @@
+---
+title: "Testes e go-live"
+description: "Cenários de teste no Sandbox e o checklist de homologação para liberar produção."
+icon: "list-check"
+---
+
+Use o Sandbox para reproduzir cada resultado possível de uma cobrança — aprovada, negada,
+expirada, cancelada — antes de ir para produção. Quando todos os cenários estiverem cobertos, o
+go-live é só uma troca de credenciais.
+
+## <Icon icon="credit-card" iconType="solid" /> Cartões de teste
+
+Gere um link de pagamento no Sandbox, abra o checkout e pague com um dos cartões abaixo:
+
+| Cenário | Número | Validade | CVV |
+| :-- | :-- | :-- | :-- |
+| Aprovada — à vista | `4548812049400004` | `12/34` | `123` |
+| Aprovada — parcelada | `4761120000000148` | `12/34` | `111` |
+| Negada | `4111111111111111` | `12/34` | `123` |
+
+A lista completa fica em [Simular pagamento](/api-reference/simular-pagamento).
+
+## <Icon icon="qrcode" iconType="solid" /> Baixa de Pix e boleto no Sandbox
+
+No Sandbox, a baixa de **Pix** e **boleto** é simulada automaticamente pelo valor da cobrança:
+
+| Cobrança | Valor | Baixa simulada |
+| :-- | :-- | :-- |
+| Pix QR Code ou Bolepix | R$ 100,00 | Via Pix |
+| Boleto | R$ 100,00 | Via boleto |
+| Boleto (Bolepix) | R$ 110,00 | Via Bolepix |
+
+Veja o passo a passo em [Simular pagamento](/api-reference/simular-pagamento).
+
+## <Icon icon="percent" iconType="solid" /> Simular taxas
+
+Antes de exibir condições de parcelamento no seu checkout, valide os cálculos com o
+[Simulador de taxas](/guias/simulador-de-taxas).
+
+## <Icon icon="clipboard-check" iconType="solid" /> Checklist de homologação
+
+Percorra os itens abaixo no Sandbox. Cada um cobre um comportamento que a integração precisa
+tratar em produção:
+
+<Check>Autenticação e renovação de token ([`POST /v1/auth/login`](/api-reference/autenticacao/autenticar-usuario) e [`/v1/auth/refresh-token`](/api-reference/autenticacao/renovar-token)).</Check>
+<Check>Criação de [link de pagamento](/api-reference/links-de-pagamento/gerar-link) e pagamento aprovado no checkout.</Check>
+<Check>Consulta do status do link até `PAGO` ([`GET /v1/payment-link/{idLinkPayment}`](/api-reference/links-de-pagamento/detalhes-do-link)).</Check>
+<Check>Tratamento do envelope de erro `400` (`{ message, statusCode, path }`).</Check>
+<Check>Recebimento e confirmação de um webhook (`payment_link.paid`).</Check>
+<Check>Envio de valores **em centavos** em todas as requisições.</Check>
+<Check>Cenário de link **expirado** e de cobrança **cancelada**.</Check>
+<Check>Se usar maquininha: fluxo TEF/WebSocket completo com os simuladores.</Check>
+
+## <Icon icon="rocket" iconType="solid" /> Solicitar produção
+
+Com o checklist concluído, solicite a homologação:
+
+- E-mail: [homologacao@parcelecart.com.br](mailto:homologacao@parcelecart.com.br)
+- WhatsApp de integração: [+55 11 94052-0959](https://api.whatsapp.com/send/?phone=5511940520959&text=Gostaria+de+ajuda+na+integracao)
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Suporte e homologação" icon="headset" href="/suporte">
+    Todos os canais de contato e o passo a passo da homologação.
+  </Card>
+  <Card title="Ambientes e Sandbox" icon="server" href="/guias/ambientes-e-sandbox">
+    URLs base e liberação de produção.
+  </Card>
+</CardGroup>

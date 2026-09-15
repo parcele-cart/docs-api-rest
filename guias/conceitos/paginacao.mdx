@@ -1,0 +1,88 @@
+---
+title: "Paginação"
+description: "O formato relay usado pelas listagens e como percorrer todas as páginas."
+icon: "layer-group"
+---
+
+As listagens [`GET /v1/payment-link/list`](/api-reference/links-de-pagamento/listar-links) e
+[`GET /v1/sale/list`](/api-reference/vendas/listar-vendas) devolvem os resultados no
+**formato relay**: um objeto `pageInfo` com os metadados e um array `edges`, onde cada item tem
+um `cursor` e um `node` com o registro. Parece mais complicado do que é — na prática, você lê
+`edges[].node` e olha `pageInfo.hasNextPage` para saber se continua.
+
+```json
+{
+  "pageInfo": {
+    "totalPages": 3,
+    "totalItems": 27,
+    "itemsPerPage": 10,
+    "currentPage": 1,
+    "hasPreviousPage": false,
+    "hasNextPage": true
+  },
+  "edges": [
+    { "cursor": "YzgwMTE1ZTUt...", "node": { "id": "095c7633-...", "status": "PENDENTE" } }
+  ]
+}
+```
+
+## <Icon icon="circle-info" iconType="solid" /> Campos de `pageInfo`
+
+| Campo | Tipo | Descrição |
+| :-- | :-- | :-- |
+| `totalPages` | integer | Total de páginas no período |
+| `totalItems` | integer | Total de registros no período |
+| `itemsPerPage` | integer | Registros nesta página |
+| `currentPage` | integer | Página atual |
+| `hasPreviousPage` | boolean | Existe página anterior |
+| `hasNextPage` | boolean | Existe próxima página |
+
+## <Icon icon="sliders" iconType="solid" /> Parâmetros de consulta
+
+| Parâmetro | Padrão | Descrição |
+| :-- | :-- | :-- |
+| `page` | `1` | Número da página |
+| `limit` | `10` (links) / `20` (vendas) | Registros por página |
+| `orderField` | `createdAt` | Campo de ordenação |
+| `orderOrientation` | `ASC` | `ASC` ou `DESC` |
+
+<Warning>
+  As duas listagens exigem uma **janela de datas completa**: `startDate`, `endDate` (`AAAA-MM-DD`),
+  `startTime` e `endTime` (`HH:mm:ss`). A listagem de links ainda exige `dateType` (qual data
+  filtrar: vencimento, criação, atualização ou pagamento).
+</Warning>
+
+## <Icon icon="arrows-spin" iconType="solid" /> Percorrer todas as páginas
+
+```javascript
+let page = 1;
+const params = new URLSearchParams({
+  dateType: 'CREATION',
+  startDate: '2026-09-01', endDate: '2026-09-30',
+  startTime: '00:00:00', endTime: '23:59:59',
+  limit: '50',
+});
+
+while (true) {
+  params.set('page', String(page));
+  const res = await fetch(
+    `https://api-sandbox.parcelecart.com.br/v1/payment-link/list?${params}`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  const { pageInfo, edges } = await res.json();
+  edges.forEach((e) => processar(e.node));
+  if (!pageInfo.hasNextPage) break;
+  page += 1;
+}
+```
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Consultar links" icon="magnifying-glass" href="/guias/cobrancas/consultar-links">
+    Todos os filtros da listagem de links.
+  </Card>
+  <Card title="Vendas" icon="chart-line" href="/guias/vendas">
+    Filtros de bandeira, tipo de pagamento e faixa de valor.
+  </Card>
+</CardGroup>

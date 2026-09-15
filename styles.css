@@ -1,0 +1,7 @@
+/* Aumenta a logotipo no cabeçalho.
+   O Mintlify carrega automaticamente qualquer .css no diretório do conteúdo.
+   Ajuste o valor de `height` para calibrar o tamanho. */
+img.nav-logo {
+  height: 2.5rem !important;
+  width: auto !important;
+}

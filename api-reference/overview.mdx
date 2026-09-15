@@ -1,0 +1,57 @@
+---
+title: "Visão geral da API"
+description: "O contrato técnico da API ParceleCart: URLs base, versionamento, autenticação, erros, paginação e valores."
+---
+
+A API da ParceleCart é REST, usa JSON no envio e no recebimento e HTTPS em todas as requisições.
+
+## URLs base
+
+| Ambiente | URL |
+| :-- | :-- |
+| Sandbox (Homologação) | `https://api-sandbox.parcelecart.com.br` |
+| Produção | `https://api.parcelecart.com.br` |
+
+O playground desta seção usa o Sandbox por padrão. Troque o servidor no seletor de cada endpoint.
+
+## Versionamento
+
+Todas as rotas ficam sob o prefixo `/v1` — inclusive as de autenticação (`/v1/auth/login`).
+
+## Autenticação
+
+Envie o token JWT no cabeçalho `Authorization: Bearer <token>`. O token vem de
+[`POST /v1/auth/login`](/api-reference/autenticacao/autenticar-usuario), vale **240 minutos** e é
+renovado por [`POST /v1/auth/refresh-token`](/api-reference/autenticacao/renovar-token). Só esses dois endpoints
+dispensam autenticação. Veja o [guia de autenticação](/guias/autenticacao).
+
+## Formato de erros
+
+Falhas retornam `400` (ou `401` para autenticação) com o envelope:
+
+```json
+{ "message": ["Descrição do erro"], "statusCode": 400, "path": "/rota/interna" }
+```
+
+Detalhes em [Formato de erros](/guias/conceitos/formato-de-erros).
+
+## Paginação
+
+As listagens (`/v1/payment-link/list`, `/v1/sale/list`) usam o formato relay (`pageInfo` +
+`edges[].{cursor, node}`) e exigem uma janela de datas completa. Veja
+[Paginação](/guias/conceitos/paginacao).
+
+## Valores monetários
+
+Requisições **em centavos** (inteiro); respostas **em reais** (decimal). Veja
+[Valores monetários](/guias/conceitos/valores-monetarios).
+
+## Rate limits
+
+Não há limite de requisições publicado. Ainda assim, evite paralelismo agressivo e trate o
+código `429` caso ele apareça.
+
+## Suporte
+
+Homologação: [homologacao@parcelecart.com.br](mailto:homologacao@parcelecart.com.br). Outros
+canais em [Suporte e homologação](/suporte).

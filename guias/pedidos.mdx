@@ -1,0 +1,61 @@
+---
+title: "Pedidos"
+description: "Associe pedidos a links de pagamento e vendas para relacionar a cobrança aos serviços prestados."
+icon: "box"
+---
+
+Um **pedido** é a identificação do que está sendo cobrado — um protocolo, um número de nota, um
+código de serviço. Ele fica registrado em um [link de pagamento](/guias/cobrancas/link-de-pagamento)
+ou em uma [venda](/guias/vendas), no campo `orderIds`. É o fio que liga a cobrança na
+ParceleCart ao registro correspondente no seu sistema.
+
+<Info>
+  Uma única cobrança pode conter **vários pedidos**, quando o valor total é a soma de itens ou
+  serviços diferentes.
+</Info>
+
+## <Icon icon="pen-to-square" iconType="solid" /> Adicionar ou atualizar pedidos
+
+Você pode informar os pedidos na criação do link/cobrança, ou depois com
+[`POST /v1/order`](/api-reference/pedidos/adicionar-atualizar-pedidos).
+
+| Campo | Obrigatório | Descrição |
+| :-- | :-- | :-- |
+| `idTypeAllocated` | Sim | ID da venda ou do link de pagamento |
+| `typeAllocated` | Sim | `PAYMENTS` (link de pagamento) ou `SALES` (venda) |
+| `orders` | Não | Lista de `{ orderIds, type, description }` |
+
+```bash cURL
+curl --request POST \
+  --url https://api-sandbox.parcelecart.com.br/v1/order \
+  --header 'Authorization: Bearer SEU_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "idTypeAllocated": "c80115e5-1fcf-4370-a81c-c90530680c35",
+  "typeAllocated": "PAYMENTS",
+  "orders": [
+    { "orderIds": ["PED-1024", "PED-1025"], "type": "PROTOCOLO", "description": "Certidões" }
+  ]
+}'
+```
+
+<Warning>
+  Se o link ou a venda **já tiver pedidos**, a lista enviada **substitui** a existente.
+</Warning>
+
+A resposta é `HTTP 200` com **corpo vazio**.
+
+<Card title="Testar no playground" icon="play" href="/api-reference/pedidos/adicionar-atualizar-pedidos" horizontal>
+  Abra `POST /v1/order` na Referência da API e associe pedidos a um link ou venda com o seu token.
+</Card>
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Vendas" icon="chart-line" href="/guias/vendas">
+    Consultar os pedidos de uma venda.
+  </Card>
+  <Card title="Link de pagamento" icon="link" href="/guias/cobrancas/link-de-pagamento">
+    Informar `orders` já na criação do link.
+  </Card>
+</CardGroup>

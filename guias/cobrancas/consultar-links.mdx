@@ -1,0 +1,85 @@
+---
+title: "Consultar links de pagamento"
+description: "Liste links por período e status, ou detalhe um link específico pelo id."
+icon: "magnifying-glass"
+---
+
+Há duas formas de consultar: uma **listagem** por período, para varrer vários links de uma vez,
+e o **detalhe** de um link pelo `id`, quando você já sabe qual quer olhar.
+
+## <Icon icon="table-list" iconType="solid" /> Listar links
+
+[`GET /v1/payment-link/list`](/api-reference/links-de-pagamento/listar-links) devolve os links
+criados em um período, com [paginação relay](/guias/conceitos/paginacao).
+
+<Warning>
+  A janela de datas é **obrigatória**: `dateType`, `startDate`, `endDate` (`AAAA-MM-DD`),
+  `startTime` e `endTime` (`HH:mm:ss`).
+</Warning>
+
+| Parâmetro | Obrigatório | Valores |
+| :-- | :-- | :-- |
+| `dateType` | Sim | `DUE_DATE`, `CREATION`, `UPDATE`, `PAYMENT_DATE` |
+| `startDate` / `endDate` | Sim | `AAAA-MM-DD` |
+| `startTime` / `endTime` | Sim | `HH:mm:ss` |
+| `status` | Não | `PENDENTE`, `PROCESSANDO`, `PAGO`, `EXPIRADO`, `CANCELADO`, `ESTORNADA` |
+| `order` | Não | Número de pedido |
+| `page` / `limit` | Não | Padrão `1` / `10` |
+| `orderField` | Não | `id`, `valueLiquid`, `expirationDate`, `createdAt` |
+| `orderOrientation` | Não | `ASC`, `DESC` |
+
+```bash cURL
+curl --request GET \
+  --url 'https://api-sandbox.parcelecart.com.br/v1/payment-link/list?dateType=CREATION&startDate=2026-09-01&endDate=2026-09-30&startTime=00:00:00&endTime=23:59:59&status=PENDENTE&page=1&limit=20' \
+  --header 'Authorization: Bearer SEU_TOKEN'
+```
+
+Cada `node` traz `id`, `orders`, `valueLiquid` (reais), `expirationDate`, `paymentDate`,
+`paymentUrl`, `availableLinkMethods`, `status`, `payments[]`, `createdAt` e `updatedAt`.
+
+<Card title="Testar no playground" icon="play" href="/api-reference/links-de-pagamento/listar-links" horizontal>
+  Abra `GET /v1/payment-link/list` na Referência da API e liste os seus links com o token.
+</Card>
+
+## <Icon icon="magnifying-glass" iconType="solid" /> Detalhar um link
+
+[`GET /v1/payment-link/{idLinkPayment}`](/api-reference/links-de-pagamento/detalhes-do-link)
+devolve um link específico, incluindo as tentativas de pagamento:
+
+```bash cURL
+curl --request GET \
+  --url https://api-sandbox.parcelecart.com.br/v1/payment-link/c80115e5-1fcf-4370-a81c-c90530680c35 \
+  --header 'Authorization: Bearer SEU_TOKEN'
+```
+
+```json
+{
+  "id": "c80115e5-1fcf-4370-a81c-c90530680c35",
+  "valueLiquid": 150.50,
+  "status": "PAGO",
+  "paymentDate": "2026-09-02T13:10:00.000Z",
+  "payments": [
+    { "id_sale": "fb8410ef-b4cb-44a2-9b9f-f02786a4d8c1", "type": "CARD", "status": "PAGO", "createdAt": "2026-09-02 13:10:00" }
+  ]
+}
+```
+
+<ResponseField name="payments[].id_sale" type="string">
+  Identificador da venda gerada — presente quando a tentativa está `PAGO`. Use-o em
+  [`GET /v1/sale/{id}`](/guias/vendas).
+</ResponseField>
+
+<Card title="Testar no playground" icon="play" href="/api-reference/links-de-pagamento/detalhes-do-link" horizontal>
+  Abra `GET /v1/payment-link/{idLinkPayment}` na Referência da API e consulte um link pelo `id`.
+</Card>
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Paginação" icon="list" href="/guias/conceitos/paginacao">
+    Percorrer todas as páginas.
+  </Card>
+  <Card title="Vendas" icon="chart-line" href="/guias/vendas">
+    Do `id_sale` ao detalhe da venda.
+  </Card>
+</CardGroup>

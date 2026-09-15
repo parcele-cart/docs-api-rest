@@ -1,0 +1,57 @@
+---
+title: "Como um pagamento funciona"
+description: "Os objetos da API ParceleCart — link, cobrança, pedido, venda e recebível — e como se conectam."
+icon: "diagram-project"
+---
+
+Uma integração com a ParceleCart gira em torno de cinco objetos. Vale uns minutos para
+entender o papel de cada um — daí em diante, o restante da documentação encaixa sozinho.
+
+## <Icon icon="cubes" iconType="solid" /> Os objetos principais
+
+| Objeto | O que é | Quando nasce | Endpoint principal |
+| :-- | :-- | :-- | :-- |
+| **Link de pagamento** | URL de checkout hospedada pela ParceleCart | Quando você cria a cobrança | [`POST /v1/payment-link`](/api-reference/links-de-pagamento/gerar-link) |
+| **Cobrança avulsa** | Boleto, Bolepix, Pix QR Code ou cobrança de cartão emitidos pela sua aplicação (sempre vinculados a um link) | Quando você emite o documento | [Cobranças](/guias/cobrancas/visao-geral) |
+| **Pedido** | Identificação do que está sendo cobrado (`orderIds`) | Junto com o link/cobrança, ou depois via `POST /v1/order` | [`POST /v1/order`](/api-reference/pedidos/adicionar-atualizar-pedidos) |
+| **Venda** | Resultado de um pagamento aprovado | Quando o pagamento é confirmado | [`GET /v1/sale/list`](/api-reference/vendas/listar-vendas) |
+| **Recebível** | Valor que o estabelecimento tem direito de receber por uma venda | Junto com a venda; liquida conforme o prazo do meio de pagamento | [Recebíveis](/guias/recebiveis) |
+
+## <Icon icon="diagram-project" iconType="solid" /> Como se conectam
+
+```mermaid
+flowchart LR
+    P[Pedido] --> L[Link de pagamento]
+    L --> C[Checkout]
+    C -->|pagamento aprovado| V[Venda]
+    V --> R[Recebível]
+    L -. webhook payment_link.* .-> S[Seu sistema]
+    V -. webhook sale.* .-> S
+```
+
+Um pedido pode estar em um link ou em uma venda. Um link pode gerar várias tentativas de
+pagamento, mas resulta em no máximo uma venda aprovada. Cada venda gera um recebível.
+
+## <Icon icon="route" iconType="solid" /> Canais
+
+Toda venda tem um canal, indicado pelo campo `typeOfSale`:
+
+- **`LINK`** — pagamento feito pelo checkout de um link de pagamento.
+- **`POS`** — pagamento feito na maquininha Smart POS (veja [TEF](/guias/pos/visao-geral)).
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Ciclo de status" icon="arrows-rotate" href="/guias/conceitos/ciclo-de-status">
+    Os status de link e de venda e as transições entre eles.
+  </Card>
+  <Card title="Link de pagamento" icon="link" href="/guias/cobrancas/link-de-pagamento">
+    O objeto mais usado, campo a campo.
+  </Card>
+  <Card title="Webhooks" icon="bell" href="/guias/webhooks/visao-geral">
+    Como o seu sistema é avisado de cada transição.
+  </Card>
+  <Card title="Primeiros passos" icon="rocket" href="/guias/primeiros-passos">
+    Veja os objetos em ação.
+  </Card>
+</CardGroup>

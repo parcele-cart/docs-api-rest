@@ -1,0 +1,43 @@
+---
+title: "Visão geral do Smart POS"
+description: "Como funciona a integração com a maquininha Smart POS da ParceleCart (API TEF)."
+icon: "calculator"
+---
+
+O **Smart POS** da ParceleCart é uma maquininha que o seu sistema controla em tempo real. Você
+inicia uma transação a partir do seu PDV, o cliente paga na maquininha e o resultado volta para
+o seu sistema — tudo por uma conexão **WebSocket** (a chamada API TEF). O caixa não digita
+valor nem confere troco: o seu sistema comanda, a maquininha executa.
+
+## <Icon icon="circle-question" iconType="solid" /> Quando usar
+
+- Venda presencial, com o cliente à frente do caixa.
+- Integração de um PDV (ponto de venda) com o terminal físico.
+
+Para cobrança a distância, use [link de pagamento](/guias/cobrancas/link-de-pagamento) ou uma
+[cobrança avulsa](/guias/cobrancas/visao-geral).
+
+## <Icon icon="diagram-project" iconType="solid" /> Como funciona
+
+```mermaid
+sequenceDiagram
+    participant PDV as Seu PDV
+    participant WS as WebSocket ParceleCart
+    participant POS as Smart POS
+    PDV->>WS: start_transaction
+    WS->>POS: inicia cobrança
+    WS-->>PDV: transaction_started
+    POS-->>WS: resultado do pagamento
+    WS-->>PDV: transaction_result
+```
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Integração via WebSocket" icon="plug" href="/guias/pos/integracao-websocket">
+    Endpoints, eventos e exemplos de conexão.
+  </Card>
+  <Card title="Simuladores" icon="display" href="/guias/pos/simuladores">
+    Valide o fluxo antes de usar a maquininha real.
+  </Card>
+</CardGroup>

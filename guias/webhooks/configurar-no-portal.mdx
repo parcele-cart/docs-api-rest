@@ -1,0 +1,45 @@
+---
+title: "Configurar webhook no Portal"
+description: "Cadastre e edite URLs de destino e eventos de notificação no Portal de Vendas."
+icon: "gear"
+---
+
+Os webhooks são cadastrados no [Portal de Vendas](https://portal.parcelecart.com.br/) — não há
+endpoint de API para isso. São poucos cliques, e você só precisa fazer uma vez por ambiente.
+
+## <Icon icon="circle-plus" iconType="solid" /> Adicionar um webhook
+
+<Steps>
+  <Step title="Abra as configurações">
+    No Portal de Vendas, vá em **Configurações do Estabelecimento** → **Webhook (notificação)**.
+  </Step>
+  <Step title="Novo webhook">
+    Clique em **Adicionar webhook**.
+
+    ![Botão Adicionar webhook](/images/reference/1749c7e-image.png)
+  </Step>
+  <Step title="Preencha o formulário">
+    No painel lateral **Novo webhook**, defina:
+
+    - **URL** — endereço HTTP(S) do seu servidor que receberá as notificações.
+    - **Método** — recomendamos `POST` (o payload vai no corpo da requisição).
+    - **Eventos** — selecione os eventos que quer receber.
+    - **Headers** — cabeçalhos customizados (ex.: um token interno de autenticação), se necessário.
+
+    ![Formulário Novo webhook](/images/reference/4028d0b-image.png)
+  </Step>
+  <Step title="Salve">
+    Clique em **Salvar** para ativar a integração.
+  </Step>
+</Steps>
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Webhooks" icon="bell" href="/guias/webhooks/visao-geral">
+    Eventos, payload e política de retentativa.
+  </Card>
+  <Card title="Histórico e reenvio" icon="clock-rotate-left" href="/guias/webhooks/historico-e-reenvio">
+    Acompanhe e reenvie disparos.
+  </Card>
+</CardGroup>

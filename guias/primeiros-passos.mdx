@@ -1,0 +1,154 @@
+---
+title: "Primeiros passos"
+description: "Autentique, crie um link de pagamento no Sandbox e acompanhe o pagamento — em cerca de 10 minutos."
+icon: "rocket"
+---
+
+Em uns 10 minutos você percorre o ciclo inteiro: autenticar na API, criar um link de pagamento
+no Sandbox, pagar com um cartão de teste e confirmar o pagamento pela API. Tudo no ambiente de
+testes, sem qualquer efeito financeiro.
+
+## <Icon icon="clipboard-list" iconType="solid" /> Antes de começar
+
+- Um `clientId` e um `clientSecret` gerados no [Portal de Vendas](https://portal.parcelecart.com.br/).
+  Se ainda não tem acesso, veja [Suporte e homologação](/suporte).
+- A URL base de Sandbox: `https://api-sandbox.parcelecart.com.br`.
+- Uma ferramenta para fazer requisições HTTP (cURL, Postman ou código).
+
+<Warning>
+  Todos os valores monetários vão para a API **em centavos**. R$ 150,50 é enviado como `15050`.
+  Veja [Valores monetários](/guias/conceitos/valores-monetarios).
+</Warning>
+
+## <Icon icon="list-ol" iconType="solid" /> Passo a passo
+
+<Steps>
+  <Step title="Autentique">
+    Troque suas credenciais pelo token de acesso.
+
+    <CodeGroup>
+    ```bash cURL
+    curl --request POST \
+      --url https://api-sandbox.parcelecart.com.br/v1/auth/login \
+      --header 'Content-Type: application/json' \
+      --data '{
+      "clientId": "SEU_CLIENT_ID",
+      "clientSecret": "SEU_CLIENT_SECRET"
+    }'
+    ```
+
+    ```javascript JavaScript
+    const res = await fetch('https://api-sandbox.parcelecart.com.br/v1/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clientId: 'SEU_CLIENT_ID', clientSecret: 'SEU_CLIENT_SECRET' })
+    });
+    const { token } = await res.json();
+    ```
+
+    ```python Python
+    import requests
+
+    res = requests.post(
+        "https://api-sandbox.parcelecart.com.br/v1/auth/login",
+        json={"clientId": "SEU_CLIENT_ID", "clientSecret": "SEU_CLIENT_SECRET"},
+    )
+    token = res.json()["token"]
+    ```
+    </CodeGroup>
+
+    A resposta traz o `token`. Ele vale **240 minutos** — depois disso, renove com
+    [`POST /v1/auth/refresh-token`](/guias/autenticacao).
+
+    <Card title="Testar no playground" icon="play" href="/api-reference/autenticacao/autenticar-usuario" horizontal>
+      `POST /v1/auth/login` na Referência da API.
+    </Card>
+  </Step>
+
+  <Step title="Crie um link de pagamento">
+    Envie o token no cabeçalho `Authorization`.
+
+    ```bash cURL
+    curl --request POST \
+      --url https://api-sandbox.parcelecart.com.br/v1/payment-link \
+      --header 'Authorization: Bearer SEU_TOKEN' \
+      --header 'Content-Type: application/json' \
+      --data '{
+      "valueLiquid": 15050,
+      "expirationDate": "2026-12-31",
+      "orders": [{ "orderIds": ["PED-1024"] }],
+      "availableLinkMethods": ["CARD", "PIX_QR_CODE", "BOLETO"]
+    }'
+    ```
+
+    A resposta traz o `id` do link, a `paymentUrl` do checkout e o `status` `PENDENTE`:
+
+    ```json
+    {
+      "id": "c80115e5-1fcf-4370-a81c-c90530680c35",
+      "valueLiquid": 150.50,
+      "paymentUrl": "https://portal.parcelecart.com.br/link-pagamento/c80115e5-...",
+      "status": "PENDENTE"
+    }
+    ```
+
+    <Card title="Testar no playground" icon="play" href="/api-reference/links-de-pagamento/gerar-link" horizontal>
+      `POST /v1/payment-link` na Referência da API.
+    </Card>
+  </Step>
+
+  <Step title="Pague no checkout">
+    Abra a `paymentUrl` no navegador e pague com um cartão de teste:
+
+    | Cartão | Validade | CVV |
+    | :-- | :-- | :-- |
+    | `4548812049400004` (aprovado à vista) | `12/34` | `123` |
+
+    Veja todos em [Simular pagamento](/api-reference/simular-pagamento).
+  </Step>
+
+  <Step title="Confirme o pagamento">
+    Consulte o link pelo `id`:
+
+    ```bash cURL
+    curl --request GET \
+      --url https://api-sandbox.parcelecart.com.br/v1/payment-link/c80115e5-1fcf-4370-a81c-c90530680c35 \
+      --header 'Authorization: Bearer SEU_TOKEN'
+    ```
+
+    Quando o pagamento é aprovado, o `status` passa a `PAGO` e o array `payments` traz o
+    `id_sale` da venda gerada.
+
+    <Card title="Testar no playground" icon="play" href="/api-reference/links-de-pagamento/detalhes-do-link" horizontal>
+      `GET /v1/payment-link/{idLinkPayment}` na Referência da API.
+    </Card>
+  </Step>
+
+  <Step title="(Opcional) Receba o webhook">
+    Cadastre uma URL de webhook no Portal de Vendas apontando para um serviço como
+    [webhook.site](https://webhook.site) e veja chegar o evento `payment_link.paid`. Veja
+    [Webhooks](/guias/webhooks/visao-geral).
+  </Step>
+</Steps>
+
+<Check>
+  Pronto! 🎉 Você fez uma cobrança de ponta a ponta na ParceleCart. O mesmo fluxo vale para
+  produção — só mudam a URL base e as credenciais.
+</Check>
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Ciclo de status" icon="arrows-rotate" href="/guias/conceitos/ciclo-de-status">
+    Todos os status de link e venda e o que dispara cada transição.
+  </Card>
+  <Card title="Link de pagamento" icon="link" href="/guias/cobrancas/link-de-pagamento">
+    Todos os campos do link: métodos, notificações, redirecionamento.
+  </Card>
+  <Card title="Webhooks" icon="bell" href="/guias/webhooks/visao-geral">
+    Receba notificações de cada mudança de status.
+  </Card>
+  <Card title="Testes e go-live" icon="list-check" href="/guias/testes-e-go-live">
+    O checklist de homologação para liberar produção.
+  </Card>
+</CardGroup>

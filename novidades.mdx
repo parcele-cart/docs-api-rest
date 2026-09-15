@@ -1,0 +1,36 @@
+---
+title: "Novidades"
+description: "Mudanças na API e na documentação da ParceleCart."
+---
+
+<Update label="2026-09-08" description="Simular Pagamento e reorganização das abas">
+  ## Simular Pagamento, e adeus à aba "Recursos"
+
+  A aba **Recursos** deixou de existir — o conteúdo virou três abas próprias: **Suporte**,
+  **Glossário** e **Novidades** (esta página, antigo Changelog).
+
+  **Novidades:**
+  - [Cartões e dados de teste](/api-reference/simular-pagamento) virou **Simular Pagamento** e
+    passa a valer tanto como guia quanto como página da Referência da API.
+  - Documentado como simular a baixa automática de **Pix** e **boleto** no Sandbox: gere um Pix
+    numa cobrança de **R$ 100,00**, ou um boleto de **R$ 100,00** (baixa via boleto) ou
+    **R$ 110,00** (baixa via Bolepix).
+</Update>
+
+<Update label="2026-09-02" description="Nova documentação">
+  ## Documentação reorganizada e Referência da API interativa
+
+  A documentação foi reestruturada em três seções — **Guias**, **Referência da API** e
+  **Recursos** — com uma trilha de onboarding do login à primeira cobrança.
+
+  **Novidades:**
+  - Referência da API gerada a partir do OpenAPI, com playground **"Try it"** e exemplos em
+    várias linguagens.
+  - Guias novos: [Primeiros passos](/guias/primeiros-passos), [Conceitos fundamentais](/guias/conceitos/visao-geral)
+    (objetos, ciclo de status, erros, paginação, valores monetários) e páginas dedicadas para
+    [Pix QR Code](/guias/cobrancas/pix-qr-code), [cartão de crédito](/guias/cobrancas/cartao-de-credito),
+    [cancelamento](/guias/cobrancas/cancelar-cobranca) e [comprovante em PDF](/guias/cobrancas/comprovante-pdf).
+  - Documentado o endpoint de [renovação de token](/guias/autenticacao) (validade de 240 minutos).
+
+  As URLs antigas (`/reference/...`) redirecionam automaticamente para os novos endereços.
+</Update>

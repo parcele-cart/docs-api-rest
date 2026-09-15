@@ -1,0 +1,55 @@
+---
+title: "Visão geral das cobranças"
+description: "As duas formas de cobrar com a ParceleCart — link de pagamento e cobrança avulsa — e quando usar cada uma."
+icon: "money-bill-wave"
+---
+
+Você pode cobrar seus clientes de duas formas. A escolha é um equilíbrio entre rapidez de
+integração e controle sobre a experiência.
+
+## <Icon icon="link" iconType="solid" /> Link de pagamento
+
+A ParceleCart gera e hospeda o checkout. Você só cria o link e compartilha a URL — o cliente
+escolhe o método (cartão, Pix ou boleto) na própria página. É a integração mais rápida e a
+recomendada para quem está começando.
+
+## <Icon icon="receipt" iconType="solid" /> Cobrança avulsa
+
+A sua aplicação coleta os dados e emite o documento diretamente: boleto, Bolepix, Pix QR Code ou
+cobrança de cartão. Dá mais controle sobre a experiência, mas exige que você trate a coleta de
+dados (e, no cartão, a conformidade PCI). Toda cobrança avulsa fica **vinculada a um link de
+pagamento** internamente.
+
+<Tip>
+  Na dúvida, comece pelo **link de pagamento**. Migrar para cobrança avulsa depois é simples, e
+  você evita lidar com dados de cartão antes da hora.
+</Tip>
+
+## <Icon icon="book" iconType="solid" /> Guias de cobrança
+
+<CardGroup cols={2}>
+  <Card title="Link de pagamento" icon="link" href="/guias/cobrancas/link-de-pagamento">
+    Criar, configurar métodos e notificações.
+  </Card>
+  <Card title="Pix QR Code" icon="qrcode" href="/guias/cobrancas/pix-qr-code">
+    Gerar um Pix dinâmico avulso.
+  </Card>
+  <Card title="Boleto e Bolepix" icon="barcode" href="/guias/cobrancas/boleto-e-bolepix">
+    Emitir boleto registrado, com ou sem Pix no PDF.
+  </Card>
+  <Card title="Cartão de crédito" icon="credit-card" href="/guias/cobrancas/cartao-de-credito">
+    Cobrar no cartão direto pela API.
+  </Card>
+  <Card title="Cancelar cobrança" icon="ban" href="/guias/cobrancas/cancelar-cobranca">
+    Cancelar um link ou uma cobrança pendente.
+  </Card>
+  <Card title="Comprovante em PDF" icon="file-pdf" href="/guias/cobrancas/comprovante-pdf">
+    Gerar o comprovante de um pagamento aprovado.
+  </Card>
+  <Card title="Consultar links" icon="magnifying-glass" href="/guias/cobrancas/consultar-links">
+    Listar e detalhar links de pagamento.
+  </Card>
+  <Card title="Maquininha Smart POS" icon="calculator" href="/guias/pos/visao-geral">
+    Cobrar presencialmente via TEF/WebSocket.
+  </Card>
+</CardGroup>

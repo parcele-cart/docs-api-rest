@@ -1,0 +1,49 @@
+---
+title: "Introdução"
+description: "O que é a API da ParceleCart, o que você consegue construir com ela e por onde começar."
+icon: "book-open"
+---
+
+Que bom ter você por aqui. 👋 A **ParceleCart** conecta o seu sistema aos meios de pagamento:
+com uma API REST, você gera cobranças, recebe por cartão, Pix e boleto, acompanha as vendas e
+consulta os valores a receber — sem construir essa infraestrutura do zero.
+
+A API usa **HTTPS** em todas as requisições, **JSON** no envio e no recebimento de dados e um
+**token JWT** para autenticação. Se já integrou outra API de pagamentos, o caminho aqui vai
+parecer familiar.
+
+## <Icon icon="wrench" iconType="solid" /> O que você pode construir
+
+<CardGroup cols={3}>
+  <Card title="Link de pagamento" icon="link" href="/guias/cobrancas/link-de-pagamento">
+    O caminho mais rápido: a ParceleCart hospeda o checkout e você só compartilha a URL.
+  </Card>
+  <Card title="Cobrança avulsa" icon="receipt" href="/guias/cobrancas/visao-geral">
+    Gere boleto, Bolepix, Pix QR Code ou cobre no cartão direto pela sua aplicação.
+  </Card>
+  <Card title="Maquininha Smart POS" icon="calculator" href="/guias/pos/visao-geral">
+    Inicie transações na maquininha em tempo real via WebSocket (API TEF).
+  </Card>
+</CardGroup>
+
+## <Icon icon="compass" iconType="solid" /> Comece por aqui
+
+<CardGroup cols={2}>
+  <Card title="Primeiros passos" icon="rocket" href="/guias/primeiros-passos">
+    Autentique, crie um link de pagamento e receba o primeiro pagamento de teste em ~10 minutos.
+  </Card>
+  <Card title="Autenticação" icon="key" href="/guias/autenticacao">
+    Gere e renove o token de acesso usado em todas as chamadas.
+  </Card>
+  <Card title="Conceitos fundamentais" icon="book" href="/guias/conceitos/visao-geral">
+    Entenda os objetos da API — link, cobrança, pedido, venda e recebível — e como se conectam.
+  </Card>
+  <Card title="Referência da API" icon="code" href="/api-reference/overview">
+    Todos os endpoints com playground interativo para testar direto no navegador.
+  </Card>
+</CardGroup>
+
+<Note>
+  Travou em algum ponto? O time de integração ajuda pelo WhatsApp e por e-mail — os canais estão
+  em [Suporte e homologação](/suporte).
+</Note>

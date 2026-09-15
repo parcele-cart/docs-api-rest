@@ -1,0 +1,55 @@
+---
+title: "Simular pagamento"
+description: "Cartões, valores de Pix e de boleto que simulam a baixa automática de uma cobrança no Sandbox."
+---
+
+Use estes dados **apenas no Sandbox** (`https://api-sandbox.parcelecart.com.br`). Nenhum deles
+tem efeito financeiro.
+
+## Cartão de crédito
+
+Gere um link de pagamento, abra o checkout e pague com um dos cartões abaixo — ou cobre
+diretamente pela API com [Cartão de crédito](/guias/cobrancas/cartao-de-credito):
+
+| Cenário | Número | Validade | CVV |
+| :-- | :-- | :-- | :-- |
+| Transação aprovada — à vista | `4548812049400004` | `12/34` | `123` |
+| Transação aprovada — parcelada | `4761120000000148` | `12/34` | `111` |
+| Transação negada | `4111111111111111` | `12/34` | `123` |
+
+## Pix
+
+Para simular a baixa de um pagamento via **Pix**, gere um [Pix QR Code](/guias/cobrancas/pix-qr-code)
+(ou um [Bolepix](/guias/cobrancas/boleto-e-bolepix)) numa cobrança no valor de **R$ 100,00**
+(`valueLiquid: 10000`). O Sandbox confirma o pagamento automaticamente, o `status` evolui para
+`PAGO` e o webhook `payment_link.paid` é disparado.
+
+## Boleto
+
+Para simular a baixa de um [boleto](/guias/cobrancas/boleto-e-bolepix), o valor da cobrança
+define a forma de pagamento simulada:
+
+| Valor da cobrança | `valueLiquid` | Baixa simulada |
+| :-- | :-- | :-- |
+| R$ 100,00 | `10000` | Via **boleto** |
+| R$ 110,00 | `11000` | Via **Bolepix** (Pix do mesmo documento) |
+
+Isso é útil para testar como sua integração trata cada meio de pagamento — o webhook e a consulta
+do link trazem o método usado na baixa.
+
+## Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Testes e go-live" icon="list-check" href="/guias/testes-e-go-live">
+    O checklist completo de homologação.
+  </Card>
+  <Card title="Webhooks" icon="bell" href="/guias/webhooks/visao-geral">
+    Confirme a baixa simulada sem ficar consultando a API.
+  </Card>
+  <Card title="Boleto e Bolepix" icon="barcode" href="/guias/cobrancas/boleto-e-bolepix">
+    Emita o boleto ou o Bolepix pela API.
+  </Card>
+  <Card title="Pix QR Code" icon="qrcode" href="/guias/cobrancas/pix-qr-code">
+    Gere um Pix QR Code dinâmico avulso.
+  </Card>
+</CardGroup>

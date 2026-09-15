@@ -1,0 +1,229 @@
+---
+title: "Integração via WebSocket (TEF)"
+description: "Conecte seu PDV ao Smart POS da ParceleCart em tempo real: endpoints, eventos e exemplos."
+icon: "plug"
+---
+
+A integração TEF usa **WebSocket**: uma conexão persistente e bidirecional em que o seu sistema
+emite mensagens (`emit`/`send`) para iniciar ações na maquininha e escuta mensagens (`on`/`message`)
+para receber as atualizações do servidor. São poucos eventos — depois de mapeá-los, o fluxo é
+sempre o mesmo.
+
+## <Icon icon="clipboard-list" iconType="solid" /> Antes de começar
+
+- **Token de acesso** obtido em [`POST /v1/auth/login`](/api-reference/autenticacao/autenticar-usuario) (veja [Autenticação](/guias/autenticacao)).
+- **Smart POS** com número de série válido (ex.: `PB0000C999999`), fornecido pela ParceleCart.
+- Uma **biblioteca de cliente WebSocket** na sua linguagem: WebSocketSharp ou ClientWebSocket (C#/.NET),
+  `ws` (JavaScript/Python), IdHTTPWebSocketClient (Delphi), Ratchet (PHP), SignalR (ASP).
+
+<Tip>
+  Antes de conectar à maquininha real, valide o fluxo com o
+  [Simulador PDV e Smart POS](/guias/pos/simuladores).
+</Tip>
+
+## <Icon icon="link" iconType="solid" /> Endpoints
+
+| Ambiente | URL |
+| :-- | :-- |
+| Sandbox | `wss://ws-sandbox.parcelecart.com.br/socket.io?token={SEU_TOKEN}` |
+| Produção | `wss://ws.parcelecart.com.br/socket.io?token={SEU_TOKEN}` |
+
+<Note>
+  O caminho `/socket.io?token={token}` é obrigatório. Substitua `{SEU_TOKEN}` pelo token do login.
+</Note>
+
+## <Icon icon="code" iconType="solid" /> Exemplos de conexão
+
+<CodeGroup>
+```javascript JavaScript (ws)
+const token = 'SEU_TOKEN';
+const ws = new WebSocket(`wss://ws.parcelecart.com.br/socket.io?token=${token}`);
+
+ws.onopen = () => console.log('Conexão aberta');
+ws.onmessage = (event) => console.log('Evento recebido:', JSON.parse(event.data));
+ws.onerror = (error) => console.error('Erro no WebSocket:', error);
+ws.onclose = () => console.log('Conexão fechada');
+```
+
+```csharp C# (WebSocketSharp)
+using System;
+using WebSocketSharp;
+
+class Program {
+    static void Main() {
+        var token = "SEU_TOKEN";
+        var url = $"wss://ws.parcelecart.com.br/socket.io?token={token}";
+
+        using var ws = new WebSocket(url);
+        ws.OnOpen += (_, __) => Console.WriteLine("Conexão aberta");
+        ws.OnMessage += (_, e) => Console.WriteLine("Mensagem recebida: " + e.Data);
+        ws.OnError += (_, e) => Console.WriteLine("Erro: " + e.Message);
+        ws.OnClose += (_, __) => Console.WriteLine("Conexão fechada");
+
+        ws.Connect();
+
+        var payload = "{\"id\":\"1234567890\",\"id_smartpos\":\"PB0000C999999\",\"value\":100.00,\"orders\":[{\"orderIds\":[\"TN123456\"]}]}";
+        ws.Send(payload);
+
+        Console.ReadKey();
+    }
+}
+```
+
+```csharp .NET (ClientWebSocket)
+using System;
+using System.Net.WebSockets;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+
+class Program {
+    static async Task Main() {
+        var token = "SEU_TOKEN";
+        var uri = new Uri($"wss://ws.parcelecart.com.br/socket.io?token={token}");
+        using var client = new ClientWebSocket();
+        await client.ConnectAsync(uri, CancellationToken.None);
+        Console.WriteLine("Conectado");
+
+        var buffer = new byte[1024 * 4];
+        while (client.State == WebSocketState.Open) {
+            var result = await client.ReceiveAsync(new ArraySegment<byte>(buffer), CancellationToken.None);
+            Console.WriteLine("Evento recebido: " + Encoding.UTF8.GetString(buffer, 0, result.Count));
+        }
+    }
+}
+```
+
+```pascal Delphi
+uses
+  System.SysUtils, IdHTTPWebSocketClient;
+
+procedure TForm1.ConnectWebSocket;
+var
+  WS: TIdHTTPWebSocketClient;
+begin
+  WS := TIdHTTPWebSocketClient.Create(nil);
+  try
+    WS.Host := 'wss://ws.parcelecart.com.br';
+    WS.Port := 443;
+    WS.Path := '/socket.io?token=SEU_TOKEN';
+    WS.Secure := True;
+    WS.OnConnected := procedure begin ShowMessage('Conexão aberta'); end;
+    WS.OnData := procedure(AMsg: string) begin Memo1.Lines.Add('Evento: ' + AMsg); end;
+    WS.OnError := procedure(E: Exception) begin ShowMessage('Erro: ' + E.Message); end;
+    WS.Connect;
+  except
+    on E: Exception do ShowMessage('Falha ao conectar: ' + E.Message);
+  end;
+end;
+```
+</CodeGroup>
+
+## <Icon icon="paper-plane" iconType="solid" /> Eventos que você emite
+
+### `start_transaction`
+
+Inicia um novo pagamento na maquininha.
+
+```json
+{
+  "id": "1234567890",
+  "id_smartpos": "PB0000C999999",
+  "value": 100.00,
+  "orders": [{ "orderIds": ["TN123456", "RCPN654321"] }]
+}
+```
+
+| Campo | Tipo | Descrição |
+| :-- | :-- | :-- |
+| `id` | string | Identificador da transação (definido por você) |
+| `id_smartpos` | string | Número de série do terminal |
+| `value` | float | Valor líquido da cobrança, em reais, com duas casas decimais |
+| `orders` | array | Objetos com os identificadores dos pedidos |
+| `orders[].orderIds` | array | Lista de códigos de pedido |
+
+### `cancel_transaction`
+
+Cancela um pagamento já iniciado.
+
+```json
+{ "id": "1234567890" }
+```
+
+## <Icon icon="inbox" iconType="solid" /> Eventos que você escuta
+
+### `transaction_started`
+
+A maquininha iniciou a transação.
+
+```json
+{ "id": "1234567890" }
+```
+
+### `transaction_result`
+
+Resultado do pagamento.
+
+```json
+{
+  "id": "ae1777f7-5155-4c74-8388-6dc06dc6c842",
+  "idSale": "fb8410ef-b4cb-44a2-9b9f-f02786a4d8c1",
+  "idInternal": "1234567890",
+  "idProvider": "011000010",
+  "status": "PAID",
+  "valueLiquid": 1.03,
+  "valueBrute": 1.06,
+  "paymentType": "CREDIT",
+  "brand": "N.A.",
+  "installment": 1
+}
+```
+
+| Campo | Descrição |
+| :-- | :-- |
+| `id` | Identificador da transação no servidor |
+| `idSale` | Identificador da venda gerada |
+| `idInternal` | O `id` que você enviou em `start_transaction` |
+| `status` | `PAID`, `DECLINED` ou `CANCELED` |
+| `valueLiquid` / `valueBrute` | Valores líquido e bruto, em reais |
+| `paymentType` | `CREDIT`, `DEBIT` ou `PIX` |
+| `brand` | Bandeira do cartão |
+| `installment` | Número de parcelas |
+
+Exemplo com status `CANCELED`:
+
+```json
+{ "id": "uuid", "status": "CANCELED", "valueLiquid": 0.00 }
+```
+
+### `transaction_error`
+
+Erro no fluxo de pagamento.
+
+```json
+{ "id": "1234567890", "message": "SmartPOS not found" }
+```
+
+## <Icon icon="lightbulb" iconType="solid" /> Boas práticas
+
+- Filtre os logs pelo `id` da transação para acompanhar toda a jornada.
+- Reabra a conexão em caso de queda (`onclose`/`OnClose`) e reenvie o token, que pode ter
+  expirado (validade de 240 minutos).
+- Trate `transaction_error` com `SmartPOS not found` verificando se o token e o serial enviados
+  correspondem ao terminal cadastrado.
+
+## <Icon icon="circle-check" iconType="solid" /> Homologação
+
+Antes de ir para produção, agende uma reunião de homologação com o time técnico da ParceleCart —
+veja [Suporte e homologação](/suporte).
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Simuladores" icon="display" href="/guias/pos/simuladores">
+    Teste o fluxo sem a maquininha física.
+  </Card>
+  <Card title="Vendas" icon="chart-line" href="/guias/vendas">
+    As vendas geradas pelo canal `POS`.
+  </Card>
+</CardGroup>

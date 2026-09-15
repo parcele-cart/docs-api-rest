@@ -1,0 +1,79 @@
+---
+title: "Recebíveis"
+description: "Consulte os valores a receber por dia ou por mês, separados por bandeira e meio de pagamento."
+icon: "money-bill-transfer"
+---
+
+**Recebível** é o valor que o estabelecimento tem direito de receber por uma venda aprovada,
+conforme o prazo do meio de pagamento. Enquanto a venda é o registro do pagamento, o recebível
+responde a outra pergunta: quanto entra na conta, e quando.
+
+## <Icon icon="clock" iconType="solid" /> Prazos de recebimento
+
+| Meio de pagamento | Prazo |
+| :-- | :-- |
+| Cartão (débito e crédito) | Próximo dia útil (D+1) |
+| Pix | Instantâneo |
+
+## <Icon icon="calendar-day" iconType="solid" /> Relatório do dia
+
+[`GET /v1/receivable/date/{year}/{month}/{day}`](/api-reference/recebiveis/relatorio-do-dia) —
+os parâmetros vão **no path**, como strings:
+
+```bash cURL
+curl --request GET \
+  --url https://api-sandbox.parcelecart.com.br/v1/receivable/date/2026/09/02 \
+  --header 'Authorization: Bearer SEU_TOKEN'
+```
+
+```json
+{
+  "cardReceivables": [
+    { "creditValue": "R$ 10.011,34", "debitValue": "R$ 0,00", "brand": "MASTERCARD" },
+    { "creditValue": "R$ 1.010,01", "debitValue": "R$ 0,00", "brand": "VISA" }
+  ],
+  "pixReceivables": "R$ 240,00"
+}
+```
+
+<Card title="Testar no playground" icon="play" href="/api-reference/recebiveis/relatorio-do-dia" horizontal>
+  Abra `GET /v1/receivable/date/{year}/{month}/{day}` na Referência da API e consulte um dia com o seu token.
+</Card>
+
+## <Icon icon="calendar-days" iconType="solid" /> Relatório do mês
+
+[`GET /v1/receivable/{year}/{month}`](/api-reference/recebiveis/relatorio-do-mes) — devolve um
+**array**, um item por dia:
+
+```bash cURL
+curl --request GET \
+  --url https://api-sandbox.parcelecart.com.br/v1/receivable/2026/09 \
+  --header 'Authorization: Bearer SEU_TOKEN'
+```
+
+```json
+[
+  { "day": "Tue 9 01 2026", "value": "R$ 204,75" },
+  { "day": "Wed 9 02 2026", "value": "R$ 136,50" }
+]
+```
+
+<Note>
+  Os valores dos recebíveis vêm **formatados em reais** como string (ex.: `"R$ 204,75"`), não
+  como número.
+</Note>
+
+<Card title="Testar no playground" icon="play" href="/api-reference/recebiveis/relatorio-do-mes" horizontal>
+  Abra `GET /v1/receivable/{year}/{month}` na Referência da API e consulte um mês com o seu token.
+</Card>
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Vendas" icon="chart-line" href="/guias/vendas">
+    A venda que originou o recebível.
+  </Card>
+  <Card title="Paginação" icon="list" href="/guias/conceitos/paginacao">
+    Percorrer as listagens de vendas e links.
+  </Card>
+</CardGroup>

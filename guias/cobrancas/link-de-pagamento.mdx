@@ -1,0 +1,146 @@
+---
+title: "Link de pagamento"
+description: "Crie um link com checkout hospedado pela ParceleCart e acompanhe o pagamento."
+icon: "link"
+---
+
+Um link de pagamento é uma URL que você compartilha com o cliente. Ao abri-la, ele chega a uma
+página de checkout segura, escolhe o método (cartão de crédito, Pix ou boleto) e conclui o
+pagamento. É o jeito mais rápido de começar a cobrar: uma chamada e você já tem um link pronto
+para enviar.
+
+## <Icon icon="gears" iconType="solid" /> Como funciona
+
+1. Você cria o link com [`POST /v1/payment-link`](/api-reference/links-de-pagamento/gerar-link) e recebe a `paymentUrl`.
+2. O cliente paga no checkout hospedado.
+3. O status do link evolui de `PENDENTE` → `PROCESSANDO` → `PAGO` (veja
+   [Ciclo de status](/guias/conceitos/ciclo-de-status)).
+4. O seu sistema é avisado por [webhook](/guias/webhooks/visao-geral) a cada transição.
+
+## <Icon icon="clipboard-list" iconType="solid" /> Antes de começar
+
+- Um token de acesso válido ([Autenticação](/guias/autenticacao)).
+- O(s) código(s) de [pedido](/guias/pedidos) que a cobrança representa.
+
+## <Icon icon="wand-magic-sparkles" iconType="solid" /> Crie um link
+
+<Steps>
+  <Step title="Monte o corpo da requisição">
+    | Campo | Obrigatório | Descrição |
+    | :-- | :-- | :-- |
+    | `valueLiquid` | Sim | Valor líquido **em centavos** |
+    | `expirationDate` | Sim | Data de expiração, `AAAA-MM-DD` |
+    | `orders` | Sim | Lista de pedidos (`orderIds`, `type`, `description`) |
+    | `availableLinkMethods` | Não | `CARD`, `PIX_QR_CODE`, `BOLETO`. Se omitido, todos os métodos habilitados ficam disponíveis |
+    | `urlRedirect` | Não | Para onde redirecionar o cliente após o pagamento |
+    | `notifications.email.to` / `.cc` | Não | E-mails que recebem o link |
+    | `additionalInfo` | Não | Texto extra enviado na notificação |
+  </Step>
+  <Step title="Envie a requisição">
+    <CodeGroup>
+    ```bash cURL
+    curl --request POST \
+      --url https://api-sandbox.parcelecart.com.br/v1/payment-link \
+      --header 'Authorization: Bearer SEU_TOKEN' \
+      --header 'Content-Type: application/json' \
+      --data '{
+      "valueLiquid": 15050,
+      "expirationDate": "2026-12-31",
+      "orders": [{ "orderIds": ["PED-1024"], "type": "PROTOCOLO", "description": "Certidão de nascimento" }],
+      "availableLinkMethods": ["CARD", "PIX_QR_CODE", "BOLETO"],
+      "urlRedirect": "https://minhaloja.com.br/pagamento/retorno",
+      "notifications": { "email": { "to": ["cliente@example.com"] } }
+    }'
+    ```
+
+    ```javascript JavaScript
+    const res = await fetch('https://api-sandbox.parcelecart.com.br/v1/payment-link', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        valueLiquid: 15050,
+        expirationDate: '2026-12-31',
+        orders: [{ orderIds: ['PED-1024'] }],
+        availableLinkMethods: ['CARD', 'PIX_QR_CODE', 'BOLETO'],
+      }),
+    });
+    const link = await res.json();
+    ```
+
+    ```python Python
+    import requests
+
+    res = requests.post(
+        "https://api-sandbox.parcelecart.com.br/v1/payment-link",
+        headers={"Authorization": f"Bearer {token}"},
+        json={
+            "valueLiquid": 15050,
+            "expirationDate": "2026-12-31",
+            "orders": [{"orderIds": ["PED-1024"]}],
+            "availableLinkMethods": ["CARD", "PIX_QR_CODE", "BOLETO"],
+        },
+    )
+    link = res.json()
+    ```
+    </CodeGroup>
+  </Step>
+</Steps>
+
+<Card title="Testar no playground" icon="play" href="/api-reference/links-de-pagamento/gerar-link" horizontal>
+  Abra `POST /v1/payment-link` na Referência da API e crie um link com o seu token direto do navegador.
+</Card>
+
+## <Icon icon="arrow-down-to-line" iconType="solid" /> Resposta
+
+```json
+{
+  "id": "c80115e5-1fcf-4370-a81c-c90530680c35",
+  "valueLiquid": 150.50,
+  "expirationDate": "2026-12-31",
+  "paymentUrl": "https://portal.parcelecart.com.br/link-pagamento/c80115e5-...",
+  "availableLinkMethods": "CARD,PIX_QR_CODE,BOLETO",
+  "status": "PENDENTE",
+  "urlRedirect": "https://minhaloja.com.br/pagamento/retorno",
+  "qrCode": { "paymentUrl": "data:image/png;base64,iVBORw0KGgo..." }
+}
+```
+
+<ResponseField name="paymentUrl" type="string">
+  URL do checkout. Compartilhe com o cliente.
+</ResponseField>
+<ResponseField name="valueLiquid" type="number">
+  Valor **em reais** (o request foi em centavos).
+</ResponseField>
+<ResponseField name="availableLinkMethods" type="string">
+  Métodos liberados, **separados por vírgula** — no request este campo é um array.
+</ResponseField>
+<ResponseField name="qrCode.paymentUrl" type="string">
+  Imagem em base64 de um QR Code que aponta para a `paymentUrl`.
+</ResponseField>
+
+## <Icon icon="circle-exclamation" iconType="solid" /> Casos especiais
+
+<Warning>
+  Se o link liberar boleto, a `expirationDate` também define o vencimento do boleto: ele é
+  emitido para até **dois dias úteis antes** dessa data. Veja
+  [Boleto e Bolepix](/guias/cobrancas/boleto-e-bolepix).
+</Warning>
+
+<Tip>
+  Guarde o `id` do link no seu banco assim que criar a cobrança. É por ele que você consulta o
+  status e reconcilia o webhook depois.
+</Tip>
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Consultar links" icon="magnifying-glass" href="/guias/cobrancas/consultar-links">
+    Acompanhe o status pelo `id`.
+  </Card>
+  <Card title="Cancelar cobrança" icon="ban" href="/guias/cobrancas/cancelar-cobranca">
+    Cancele um link ainda pendente.
+  </Card>
+  <Card title="Webhooks" icon="bell" href="/guias/webhooks/visao-geral">
+    Receba `payment_link.paid` e afins.
+  </Card>
+</CardGroup>

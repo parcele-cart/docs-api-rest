@@ -1,0 +1,61 @@
+---
+title: "Comprovante em PDF"
+description: "Gere o comprovante de um link de pagamento já pago."
+icon: "file-pdf"
+---
+
+Depois que um link é pago, você pode gerar o comprovante do pagamento com
+[`GET /v1/payment-link/receipt-pdf/{idPaymentLink}`](/api-reference/links-de-pagamento/comprovante-pdf) —
+para enviar ao cliente ou anexar ao seu próprio registro.
+
+<Note>
+  O endpoint **não devolve o PDF diretamente**. A resposta traz uma `urlPdf` temporária para
+  download e a estrutura `data` com o conteúdo do comprovante, caso você prefira renderizá-lo na
+  sua própria interface.
+</Note>
+
+## <Icon icon="wand-magic-sparkles" iconType="solid" /> Gere o comprovante
+
+```bash cURL
+curl --request GET \
+  --url https://api-sandbox.parcelecart.com.br/v1/payment-link/receipt-pdf/c80115e5-1fcf-4370-a81c-c90530680c35 \
+  --header 'Authorization: Bearer SEU_TOKEN'
+```
+
+<Card title="Testar no playground" icon="play" href="/api-reference/links-de-pagamento/comprovante-pdf" horizontal>
+  Abra `GET /v1/payment-link/receipt-pdf/{idPaymentLink}` na Referência da API e gere o comprovante com o seu token.
+</Card>
+
+## <Icon icon="arrow-down-to-line" iconType="solid" /> Resposta
+
+```json
+{
+  "urlPdf": "https://storage.googleapis.com/pc-assets/receipts/c80115e5-link-receipt.pdf",
+  "data": {
+    "header": { "title": "Pagamento", "description": "Aprovado em 02/09/2026 - cartão 4242 **** **** 4242" },
+    "body": [
+      { "title": "Resumo do pedido", "content": [
+        { "key": "Valor da cobrança:", "value": "R$ 150,50", "isLarge": true }
+      ] }
+    ]
+  }
+}
+```
+
+<ResponseField name="urlPdf" type="string">
+  URL **temporária** para baixar o PDF. Não a armazene de forma permanente.
+</ResponseField>
+<ResponseField name="data.body[].content[]" type="object">
+  Pares `key`/`value` do comprovante. `isLarge: true` marca os campos de destaque.
+</ResponseField>
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Consultar links" icon="magnifying-glass" href="/guias/cobrancas/consultar-links">
+    Verifique se o link está `PAGO` antes de gerar o comprovante.
+  </Card>
+  <Card title="Vendas" icon="chart-line" href="/guias/vendas">
+    Detalhes da venda gerada pelo pagamento.
+  </Card>
+</CardGroup>

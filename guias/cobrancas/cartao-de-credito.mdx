@@ -1,0 +1,88 @@
+---
+title: "Cartão de crédito"
+description: "Cobre no cartão de crédito direto pela API, com opção de parcelamento."
+icon: "credit-card"
+---
+
+O endpoint [`POST /v1/payment/credit-card/pay`](/api-reference/cobrancas/cobrar-no-cartao) cria
+uma cobrança de cartão de crédito com os dados informados pelo cliente, incluindo o parcelamento.
+Use-o quando precisar processar o cartão dentro da sua própria aplicação, sem o checkout hospedado.
+
+<Warning>
+  Capturar e transmitir dados de cartão exige conformidade com o **PCI-DSS**. Sempre que
+  possível, prefira o [link de pagamento](/guias/cobrancas/link-de-pagamento), em que a
+  ParceleCart cuida da coleta.
+</Warning>
+
+## <Icon icon="clipboard-list" iconType="solid" /> Antes de começar
+
+- Um token de acesso válido.
+- Ambiente PCI-compliant para coletar os dados do cartão.
+- No Sandbox, use os [cartões de teste](/api-reference/simular-pagamento).
+
+## <Icon icon="wand-magic-sparkles" iconType="solid" /> Crie a cobrança
+
+O corpo tem quatro objetos: `customer`, `payment`, `cardInfo` e `paymentLink`.
+
+| Objeto | Campos |
+| :-- | :-- |
+| `customer` | `email`, `name`, `document` (obrigatórios), `ip` |
+| `payment` | `paymentMethod` (`CREDIT_CARD`), `installment` (nº de parcelas, padrão `18`) |
+| `cardInfo` | `number`, `holderName`, `month` (MM), `year` (AAAA), `cvv` |
+| `paymentLink` | `valueBrute` (**valor bruto em centavos**), `orders`, `expirationDate` |
+
+```bash cURL
+curl --request POST \
+  --url https://api-sandbox.parcelecart.com.br/v1/payment/credit-card/pay \
+  --header 'Authorization: Bearer SEU_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "customer": { "email": "joao.silva@example.com", "name": "João José da Silva", "document": "23568162083" },
+  "payment": { "paymentMethod": "CREDIT_CARD", "installment": 2 },
+  "cardInfo": { "number": "4548812049400004", "holderName": "JOAO J DA SILVA", "month": 12, "year": 2034, "cvv": "123" },
+  "paymentLink": { "valueBrute": 15050, "orders": [{ "orderIds": ["PED-1024"] }], "expirationDate": "2026-12-31" }
+}'
+```
+
+<Card title="Testar no playground" icon="play" href="/api-reference/cobrancas/cobrar-no-cartao" horizontal>
+  Abra `POST /v1/payment/credit-card/pay` na Referência da API e cobre um [cartão de teste](/api-reference/simular-pagamento) com o seu token.
+</Card>
+
+## <Icon icon="arrow-down-to-line" iconType="solid" /> Resposta
+
+`HTTP 201`:
+
+```json
+{
+  "idPaymentLink": "c80115e5-1fcf-4370-a81c-c90530680c35",
+  "status": "PENDENTE",
+  "message": "Pagamento registrado mas não capturado"
+}
+```
+
+<ResponseField name="status" type="string">
+  `PENDENTE`, `PROCESSANDO`, `PAGO`, `CANCELADO` ou `ESTORNADO`. Acompanhe a confirmação por
+  [webhook](/guias/webhooks/visao-geral) ou consultando o link.
+</ResponseField>
+
+## <Icon icon="circle-exclamation" iconType="solid" /> Casos especiais
+
+<Warning>
+  Cobranças pagas com cartão **não podem ser canceladas pela API** — por causa da antecipação
+  para o próximo dia útil. Para reverter, [contate o suporte](/suporte).
+</Warning>
+<Note>
+  Aqui o valor vai em `valueBrute` (bruto). Nos outros endpoints de cobrança o campo é
+  `valueLiquid`. Veja [Valores monetários](/guias/conceitos/valores-monetarios).
+</Note>
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Simulador de taxas" icon="calculator" href="/guias/simulador-de-taxas">
+    Calcule parcelas e CET antes de cobrar.
+  </Card>
+  <Card title="Simular pagamento" icon="vial" href="/api-reference/simular-pagamento">
+    Cartões de aprovação, parcelamento e negação.
+  </Card>
+</CardGroup>

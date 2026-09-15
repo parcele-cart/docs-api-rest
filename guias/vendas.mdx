@@ -1,0 +1,84 @@
+---
+title: "Vendas"
+description: "Liste as vendas realizadas por período e consulte os detalhes de uma venda específica."
+icon: "chart-line"
+---
+
+Uma **venda** é o resultado de um pagamento aprovado. Toda venda tem um canal (`typeOfSale`):
+`LINK` (link de pagamento) ou `POS` (maquininha Smart POS). É daqui que saem os dados para
+conciliação: valores, bandeira, parcelas e comprovantes.
+
+## <Icon icon="table-list" iconType="solid" /> Listar vendas
+
+[`GET /v1/sale/list`](/api-reference/vendas/listar-vendas) devolve as vendas de um período, com
+[paginação relay](/guias/conceitos/paginacao).
+
+<Warning>
+  A janela de datas é **obrigatória**: `startDate`, `endDate` (`AAAA-MM-DD`), `startTime` e
+  `endTime` (`HH:mm:ss`).
+</Warning>
+
+Filtros opcionais:
+
+| Parâmetro | Valores |
+| :-- | :-- |
+| `status` | `PENDENTE`, `CONFIRMADA`, `DESFEITA`, `NEGADA`, `ESTORNADA` |
+| `typeOfPayment` | `Crédito à Vista`, `Débito`, `Crédito Parcelado`, `Cancelamento`, `PIX` |
+| `typeOfSale` | `POS`, `LINK` |
+| `installment` | `1` a `12` |
+| `brand` | `VISA`, `MASTERCARD`, `MAESTRO`, `ELO CREDITO`, `VISA ELECTRON`, `ELO DÉBITO`, `AMEX`, `HIPERCARD` |
+| `minValueLiquid` / `maxValueLiquid` | Faixa de valor líquido, em centavos |
+| `minValueBrute` / `maxValueBrute` | Faixa de valor bruto, em centavos |
+| `order` | Número de pedido |
+
+```bash cURL
+curl --request GET \
+  --url 'https://api-sandbox.parcelecart.com.br/v1/sale/list?startDate=2026-09-01&endDate=2026-09-30&startTime=00:00:00&endTime=23:59:59&status=CONFIRMADA&typeOfSale=LINK' \
+  --header 'Authorization: Bearer SEU_TOKEN'
+```
+
+Cada `node` traz `id`, `dateOfSale`, `valueLiquid`, `valueBrute` (reais), `brand`, `installment`,
+`typeOfPayment`, `typeOfSale`, `cardNumber` (mascarado), `cardHolder`, `status` e `orders`.
+
+<Card title="Testar no playground" icon="play" href="/api-reference/vendas/listar-vendas" horizontal>
+  Abra `GET /v1/sale/list` na Referência da API e liste as suas vendas com o token.
+</Card>
+
+## <Icon icon="magnifying-glass" iconType="solid" /> Detalhar uma venda
+
+[`GET /v1/sale/{id}`](/api-reference/vendas/detalhes-da-venda) devolve os dados completos,
+incluindo os comprovantes:
+
+```bash cURL
+curl --request GET \
+  --url https://api-sandbox.parcelecart.com.br/v1/sale/d4ad8sc4-a68c-4740-be07-bdd9dc142418 \
+  --header 'Authorization: Bearer SEU_TOKEN'
+```
+
+<ResponseField name="clientReceipt" type="string">
+  Comprovante da via do cliente (texto).
+</ResponseField>
+<ResponseField name="merchantReceipt" type="string">
+  Comprovante da via do estabelecimento (texto).
+</ResponseField>
+<ResponseField name="endToEnd" type="string">
+  Identificador end-to-end da transação, quando o pagamento é Pix.
+</ResponseField>
+<ResponseField name="fee_tr" type="string">
+  Taxa da transação.
+</ResponseField>
+
+<Card title="Testar no playground" icon="play" href="/api-reference/vendas/detalhes-da-venda" horizontal>
+  Abra `GET /v1/sale/{id}` na Referência da API e consulte uma venda pelo `id`.
+</Card>
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Recebíveis" icon="money-bill-transfer" href="/guias/recebiveis">
+    Quando o valor da venda cai na conta.
+  </Card>
+  <Card title="Paginação" icon="list" href="/guias/conceitos/paginacao">
+    Percorrer todas as páginas de vendas.
+  </Card>
+</CardGroup>

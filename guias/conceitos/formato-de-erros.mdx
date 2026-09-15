@@ -1,0 +1,64 @@
+---
+title: "Formato de erros"
+description: "O envelope de erro padrão da API, os códigos HTTP e os erros mais comuns."
+icon: "triangle-exclamation"
+---
+
+Boa notícia para quem trata erros: a API usa **um único formato** para todos eles. Quando uma
+requisição falha, a resposta vem com HTTP `400` (ou `401` para problemas de autenticação) e um
+corpo neste formato:
+
+```json
+{
+  "message": ["Falha ao tentar solicitar pagamento"],
+  "statusCode": 400,
+  "path": "/credit-card/pay"
+}
+```
+
+## <Icon icon="list-ul" iconType="solid" /> Campos
+
+<ResponseField name="message" type="string[]">
+  Lista de mensagens descrevendo o que deu errado. Pode conter mais de um item.
+</ResponseField>
+<ResponseField name="statusCode" type="integer">
+  Código HTTP do erro (ex.: `400`, `401`).
+</ResponseField>
+<ResponseField name="path" type="string">
+  Rota interna que gerou o erro. Útil para registrar em log e abrir chamado com o suporte.
+</ResponseField>
+
+## <Icon icon="hashtag" iconType="solid" /> Códigos HTTP
+
+| Código | Significado |
+| :-- | :-- |
+| `200` | Sucesso |
+| `201` | Criado (usado por [`POST /v1/payment/credit-card/pay`](/api-reference/cobrancas/cobrar-no-cartao)) |
+| `400` | Requisição inválida — veja `message` |
+| `401` | Token ausente, inválido ou expirado |
+
+## <Icon icon="bug" iconType="solid" /> Erros comuns
+
+| Situação | Como resolver |
+| :-- | :-- |
+| Token expirado (validade de 240 min) | Renove com [`POST /v1/auth/refresh-token`](/api-reference/autenticacao/renovar-token) |
+| Valor de boleto abaixo do mínimo | Use no mínimo **R$ 5,00** (`500` centavos) |
+| `expirationDate` no passado | Envie uma data futura no formato `AAAA-MM-DD` |
+| Janela de datas ausente nas listagens | `startDate`, `endDate`, `startTime` e `endTime` são obrigatórios em `/v1/payment-link/list` e `/v1/sale/list` |
+
+## <Icon icon="screwdriver-wrench" iconType="solid" /> Como tratar
+
+1. Verifique o `statusCode` antes de ler o corpo.
+2. Exiba ou registre cada item de `message`.
+3. Registre `path` e o horário para diagnóstico.
+
+## <Icon icon="signs-post" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Autenticação" icon="key" href="/guias/autenticacao">
+    Evite o erro `401` renovando o token a tempo.
+  </Card>
+  <Card title="Paginação" icon="list" href="/guias/conceitos/paginacao">
+    A janela de datas obrigatória das listagens.
+  </Card>
+</CardGroup>
