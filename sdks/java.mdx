@@ -16,6 +16,18 @@ icon: "/images/sdks/java.svg"
 
 ## <Icon icon="download" iconType="solid" /> Instalação
 
+Baixe o `.jar` e o `.pom` da [Release `java-v0.1.0`](https://github.com/parcele-cart/sdk/releases/tag/java-v0.1.0)
+e instale no seu repositório Maven local (`~/.m2`). O `.pom` registra a dependência do Jackson:
+não instale só o `.jar`.
+
+```bash
+curl -LO https://github.com/parcele-cart/sdk/releases/download/java-v0.1.0/parcelecart-sdk-0.1.0.jar
+curl -LO https://github.com/parcele-cart/sdk/releases/download/java-v0.1.0/parcelecart-sdk-0.1.0.pom
+mvn install:install-file -Dfile=parcelecart-sdk-0.1.0.jar -DpomFile=parcelecart-sdk-0.1.0.pom
+```
+
+Depois, declare a dependência:
+
 <CodeGroup>
 ```xml Maven
 <dependency>
@@ -26,17 +38,33 @@ icon: "/images/sdks/java.svg"
 ```
 
 ```kotlin Gradle (Kotlin)
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
+
 dependencies {
     implementation("br.com.parcelecart:parcelecart-sdk:0.1.0")
 }
 ```
 
 ```groovy Gradle (Groovy)
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
+
 dependencies {
     implementation 'br.com.parcelecart:parcelecart-sdk:0.1.0'
 }
 ```
 </CodeGroup>
+
+<Note>
+  O pacote é distribuído pelas [Releases do GitHub](https://github.com/parcele-cart/sdk/releases),
+  não pelo Maven Central. Para atualizar, baixe os arquivos da nova versão, rode o `install:install-file`
+  de novo e troque a versão na dependência. O pacote continua o mesmo: `br.com.parcelecart.sdk`.
+</Note>
 
 A única dependência é o Jackson, que vem junto.
 

@@ -18,17 +18,27 @@ icon: "/images/sdks/python.svg"
 
 <CodeGroup>
 ```bash pip
-pip install parcelecart
+pip install https://github.com/parcele-cart/sdk/releases/download/python-v0.1.0/parcelecart-0.1.0-py3-none-any.whl
 ```
 
 ```bash poetry
-poetry add parcelecart
+poetry add https://github.com/parcele-cart/sdk/releases/download/python-v0.1.0/parcelecart-0.1.0-py3-none-any.whl
 ```
 
 ```bash uv
-uv add parcelecart
+uv add https://github.com/parcele-cart/sdk/releases/download/python-v0.1.0/parcelecart-0.1.0-py3-none-any.whl
+```
+
+```text requirements.txt
+parcelecart @ https://github.com/parcele-cart/sdk/releases/download/python-v0.1.0/parcelecart-0.1.0-py3-none-any.whl
 ```
 </CodeGroup>
+
+<Note>
+  O pacote é distribuído pelas [Releases do GitHub](https://github.com/parcele-cart/sdk/releases),
+  não pelo PyPI. Para atualizar, troque a versão no link (nas duas posições) e rode o comando de novo.
+  O `import` continua o mesmo: `from parcelecart import ParceleCart`.
+</Note>
 
 Não instala nenhuma outra biblioteca: usa só a biblioteca padrão do Python.
 

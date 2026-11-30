@@ -17,21 +17,59 @@ icon: "/images/sdks/csharp.svg"
 
 ## <Icon icon="download" iconType="solid" /> Instalação
 
-<CodeGroup>
-```bash .NET CLI
-dotnet add package ParceleCart.Sdk
-```
+<Steps>
+  <Step title="Baixe o pacote">
+    Salve o [`ParceleCart.Sdk.0.1.0.nupkg`](https://github.com/parcele-cart/sdk/releases/download/csharp-v0.1.0/ParceleCart.Sdk.0.1.0.nupkg) numa pasta `pacotes`, ao lado da sua solução (`.sln`).
+  </Step>
+  <Step title="Crie o nuget.config">
+    Na mesma pasta da solução (se já existir um `nuget.config`, acrescente a fonte e o mapeamento nele):
 
-```powershell Package Manager
-Install-Package ParceleCart.Sdk
-```
+    ```xml nuget.config
+    <?xml version="1.0" encoding="utf-8"?>
+    <configuration>
+      <packageSources>
+        <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+        <add key="parcelecart" value="./pacotes" />
+      </packageSources>
+      <packageSourceMapping>
+        <packageSource key="nuget.org">
+          <package pattern="*" />
+        </packageSource>
+        <packageSource key="parcelecart">
+          <package pattern="ParceleCart.*" />
+        </packageSource>
+      </packageSourceMapping>
+    </configuration>
+    ```
 
-```xml PackageReference
-<PackageReference Include="ParceleCart.Sdk" Version="0.1.0" />
-```
-</CodeGroup>
+    O `packageSourceMapping` faz os pacotes `ParceleCart.*` virem só da pasta `pacotes`, nunca do
+    nuget.org, onde alguém poderia publicar um pacote falso com o mesmo nome. Precisa do NuGet 6 ou
+    mais novo (Visual Studio 2022 ou .NET SDK 6+).
+  </Step>
+  <Step title="Instale">
+    <CodeGroup>
+    ```bash .NET CLI
+    dotnet add package ParceleCart.Sdk --version 0.1.0
+    ```
 
-A única dependência é o Newtonsoft.Json, que quase todo sistema .NET já tem.
+    ```powershell Package Manager
+    Install-Package ParceleCart.Sdk -Version 0.1.0
+    ```
+
+    ```xml PackageReference
+    <PackageReference Include="ParceleCart.Sdk" Version="0.1.0" />
+    ```
+    </CodeGroup>
+  </Step>
+</Steps>
+
+<Note>
+  O pacote é distribuído pelas [Releases do GitHub](https://github.com/parcele-cart/sdk/releases),
+  não pelo nuget.org. Para atualizar, salve o `.nupkg` da nova versão na pasta `pacotes` e troque a
+  versão no comando (ou no `PackageReference`). O namespace continua o mesmo: `ParceleCart.Sdk`.
+</Note>
+
+A única dependência é o Newtonsoft.Json, que vem do nuget.org e quase todo sistema .NET já tem.
 
 ## <Icon icon="list-ol" iconType="solid" /> Primeiros passos
 
