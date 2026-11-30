@@ -16,16 +16,64 @@ icon: "/images/sdks/php.svg"
 
 ## <Icon icon="download" iconType="solid" /> Instalação
 
-<CodeGroup>
-```bash Composer
-composer require parcelecart/sdk
-```
+<Tabs>
+  <Tab title="Composer">
+    Acrescente o bloco `repositories` ao `composer.json` do seu projeto:
 
-```php Sem Composer
-// Hospedagem sem terminal: copie a pasta do SDK para o projeto e carregue o autoload dele.
-require __DIR__ . '/parcelecart-sdk/autoload.php';
-```
-</CodeGroup>
+    ```json composer.json
+    {
+        "repositories": [
+            {
+                "type": "package",
+                "package": {
+                    "name": "parcelecart/sdk",
+                    "version": "0.1.0",
+                    "dist": {
+                        "url": "https://github.com/parcele-cart/sdk/releases/download/php-v0.1.0/parcelecart-sdk-php-0.1.0.zip",
+                        "type": "zip"
+                    },
+                    "require": {
+                        "php": ">=7.4",
+                        "ext-curl": "*",
+                        "ext-json": "*"
+                    },
+                    "autoload": {
+                        "psr-4": {
+                            "ParceleCart\\Sdk\\": "src/"
+                        }
+                    }
+                }
+            }
+        ]
+    }
+    ```
+
+    E instale:
+
+    ```bash
+    composer require parcelecart/sdk:0.1.0
+    ```
+
+    <Warning>
+      O bloco `repositories` é obrigatório. Sem ele, o Composer procura `parcelecart/sdk` no Packagist,
+      onde o SDK não está.
+    </Warning>
+  </Tab>
+  <Tab title="Sem Composer">
+    Hospedagem sem terminal: baixe o [`parcelecart-sdk-php-0.1.0.zip`](https://github.com/parcele-cart/sdk/releases/download/php-v0.1.0/parcelecart-sdk-php-0.1.0.zip),
+    descompacte numa pasta `parcelecart-sdk` dentro do projeto e carregue o autoload dele.
+
+    ```php
+    require __DIR__ . '/parcelecart-sdk/autoload.php';
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  O pacote é distribuído pelas [Releases do GitHub](https://github.com/parcele-cart/sdk/releases),
+  não pelo Packagist. Para atualizar, troque a versão no bloco (em `version` e nas duas posições do link)
+  e rode `composer require parcelecart/sdk:<nova versão>`. O namespace continua o mesmo: `ParceleCart\Sdk`.
+</Note>
 
 ## <Icon icon="list-ol" iconType="solid" /> Primeiros passos
 

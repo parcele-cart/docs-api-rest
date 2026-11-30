@@ -21,8 +21,9 @@ O SDK usa o HTTPS do próprio Windows (WinHTTP). Não precisa de Indy nem das DL
 
 <Tabs>
   <Tab title="Manual (todas as versões)">
-    1. Baixe o código do [repositório dos SDKs](https://github.com/parcele-cart/sdk).
-    2. Aponte o Delphi para a pasta `delphi\src`:
+    1. Baixe o [`parcelecart-sdk-delphi-0.1.0.zip`](https://github.com/parcele-cart/sdk/releases/download/delphi-v0.1.0/parcelecart-sdk-delphi-0.1.0.zip) e descompacte numa pasta
+       (por exemplo `C:\Componentes\ParceleCart`). O `.zip` traz só as units do SDK.
+    2. Aponte o Delphi para essa pasta:
        - **Delphi 2009 ou mais novo:** *Tools > Options > Language > Delphi > Library > Library Path*.
        - **Delphi 7 e 2007:** *Tools > Environment Options > Library > Library path*.
     3. Use as units no seu código:
@@ -40,6 +41,12 @@ O SDK usa o HTTPS do próprio Windows (WinHTTP). Não precisa de Indy nem das DL
     O Boss coloca a pasta `delphi/src` no caminho de busca do projeto.
   </Tab>
 </Tabs>
+
+<Note>
+  O `.zip` é distribuído pelas [Releases do GitHub](https://github.com/parcele-cart/sdk/releases).
+  Para atualizar, baixe o `.zip` da nova versão (troque a versão no link, nas duas posições) e substitua
+  os arquivos da pasta. As units continuam as mesmas.
+</Note>
 
 <Tip>
   No Delphi XE2 ou mais novo, se aparecer *File not found: SysUtils.dcu*, confira em
