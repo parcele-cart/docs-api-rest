@@ -1,0 +1,182 @@
+---
+title: "SDKs"
+sidebarTitle: "Visão geral"
+description: "Bibliotecas oficiais para integrar com a API da ParceleCart em Node.js, Java, C#, Python, PHP e Delphi."
+icon: "cubes"
+---
+
+Os SDKs fazem o trabalho repetitivo da integração por você: login e renovação do token,
+montagem das requisições, tipos do que você envia e do que recebe, e erros com classe própria.
+Você escreve só a regra do seu negócio.
+
+<Warning>
+  Use os SDKs **só no seu servidor**. Eles levam o seu `clientSecret` e, na cobrança de cartão,
+  os dados do cartão. Nunca use no navegador nem em app.
+</Warning>
+
+## <Icon icon="code" iconType="solid" /> Escolha a sua linguagem
+
+<CardGroup cols={3}>
+  <Card title="Node.js" icon="/images/sdks/nodejs.svg" href="/sdks/nodejs">
+    Node 18 ou mais novo, com TypeScript. Pacote `@parcelecart/sdk`.
+  </Card>
+  <Card title="Java" icon="/images/sdks/java.svg" href="/sdks/java">
+    Java 11 ou mais novo. Maven e Gradle: `br.com.parcelecart:parcelecart-sdk`.
+  </Card>
+  <Card title="C# e VB.NET" icon="/images/sdks/csharp.svg" href="/sdks/csharp">
+    .NET Framework 4.6.1 ou mais novo e .NET 8. Pacote NuGet `ParceleCart.Sdk`.
+  </Card>
+  <Card title="Python" icon="/images/sdks/python.svg" href="/sdks/python">
+    Python 3.9 ou mais novo, sem dependências. Pacote `parcelecart`.
+  </Card>
+  <Card title="PHP" icon="/images/sdks/php.svg" href="/sdks/php">
+    PHP 7.4 ou mais novo, com Composer. Pacote `parcelecart/sdk`.
+  </Card>
+  <Card title="Delphi" icon="/images/sdks/delphi.svg" href="/sdks/delphi">
+    Delphi 7 ou mais novo, sem DLL. Instalação pelo Boss ou pela pasta do código.
+  </Card>
+</CardGroup>
+
+## <Icon icon="circle-check" iconType="solid" /> O que todos os SDKs fazem
+
+| Assunto | Como funciona |
+|---|---|
+| **Token** | Você não passa o token. O SDK faz o login na primeira chamada, manda `Authorization: Bearer <token>` em todas as outras e renova sozinho |
+| **Ambientes** | `sandbox` para testar e `production` para valer. Veja [Ambientes e Sandbox](/guias/ambientes-e-sandbox) |
+| **Nomes dos campos** | Os mesmos da [Referência da API](/api-reference/overview) |
+| **Valores** | Envio em **centavos** (`10000` = R$ 100,00). Veja [Valores monetários](/guias/conceitos/valores-monetarios) |
+| **Erros** | Exceção com classe própria: dados recusados (400), credenciais (401), não encontrado (404) e sem resposta (rede ou tempo) |
+| **Cartão recusado** | Não é exceção: o resultado volta no `status` e na `message` da cobrança |
+| **Repetição automática** | Só para consultas. Criação e cobrança nunca são repetidas, para não cobrar duas vezes |
+
+## <Icon icon="rocket" iconType="solid" /> Como fica no código
+
+O mesmo link de pagamento de R$ 150,75, criado em cada linguagem:
+
+<CodeGroup>
+```javascript Node.js
+import { ParceleCart } from '@parcelecart/sdk';
+
+const parcelecart = new ParceleCart({
+  clientId: process.env.PARCELECART_CLIENT_ID,
+  clientSecret: process.env.PARCELECART_CLIENT_SECRET,
+  environment: 'sandbox',
+});
+
+const link = await parcelecart.paymentLinks.create({
+  valueLiquid: 15075, // R$ 150,75 em centavos
+  expirationDate: '2026-12-31',
+  orders: [{ orderIds: ['PEDIDO-123'] }],
+});
+
+console.log(link.paymentUrl);
+```
+
+```java Java
+ParceleCart parcelecart = ParceleCart.builder()
+        .clientId(System.getenv("PARCELECART_CLIENT_ID"))
+        .clientSecret(System.getenv("PARCELECART_CLIENT_SECRET"))
+        .environment(Environment.SANDBOX)
+        .build();
+
+PaymentLink link = parcelecart.paymentLinks().create(new PaymentLinkRequest()
+        .valueLiquid(new BigDecimal("15075")) // R$ 150,75 em centavos
+        .expirationDate("2026-12-31")
+        .orders(List.of(new OrderInput().orderIds(List.of("PEDIDO-123")))));
+
+System.out.println(link.getPaymentUrl());
+```
+```csharp C#
+var parcelecart = new ParceleCartClient(new ParceleCartOptions
+{
+    ClientId = Environment.GetEnvironmentVariable("PARCELECART_CLIENT_ID"),
+    ClientSecret = Environment.GetEnvironmentVariable("PARCELECART_CLIENT_SECRET"),
+    Environment = ParceleCartEnvironment.Sandbox,
+});
+
+var link = await parcelecart.PaymentLinks.CreateAsync(new PaymentLinkRequest
+{
+    ValueLiquid = 15075, // R$ 150,75 em centavos
+    ExpirationDate = "2026-12-31",
+    Orders = new[] { new OrderInput { OrderIds = new[] { "PEDIDO-123" } } },
+});
+
+Console.WriteLine(link.PaymentUrl);
+```
+
+```python Python
+import os
+from parcelecart import ParceleCart
+
+parcelecart = ParceleCart(
+    client_id=os.environ["PARCELECART_CLIENT_ID"],
+    client_secret=os.environ["PARCELECART_CLIENT_SECRET"],
+    environment="sandbox",
+)
+
+link = parcelecart.payment_links.create({
+    "valueLiquid": 15075,  # R$ 150,75 em centavos
+    "expirationDate": "2026-12-31",
+    "orders": [{"orderIds": ["PEDIDO-123"]}],
+})
+
+print(link["paymentUrl"])
+```
+```php PHP
+$parcelecart = new ParceleCart\Sdk\ParceleCart([
+    'clientId' => (string) getenv('PARCELECART_CLIENT_ID'),
+    'clientSecret' => (string) getenv('PARCELECART_CLIENT_SECRET'),
+    'environment' => 'sandbox',
+]);
+
+$link = $parcelecart->paymentLinks()->create([
+    'valueLiquid' => 15075, // R$ 150,75 em centavos
+    'expirationDate' => '2026-12-31',
+    'orders' => [['orderIds' => ['PEDIDO-123']]],
+]);
+
+echo $link->paymentUrl;
+```
+```pascal Delphi
+Api := TParceleCartClient.Create(ParceleCartOptions(
+  GetEnvironmentVariable('PARCELECART_CLIENT_ID'),
+  GetEnvironmentVariable('PARCELECART_CLIENT_SECRET'),
+  peSandbox));
+
+Req := NewPaymentLinkRequest;
+Req.valueLiquid := 15075; // R$ 150,75 em centavos
+Req.expirationDate := '2026-12-31';
+SetLength(Req.orders, 1);
+Req.orders[0].orderIds := ParceleCartStrings(['PEDIDO-123']);
+
+Link := Api.PaymentLinks.CreateLink(Req);
+ShowMessage(Link.paymentUrl);
+```
+</CodeGroup>
+
+## <Icon icon="circle-question" iconType="solid" /> Perguntas frequentes
+
+<AccordionGroup>
+  <Accordion title="Preciso enviar o token em cada chamada?">
+    Não. Crie o cliente uma vez com o `clientId` e o `clientSecret` e reaproveite em toda a
+    aplicação. O SDK faz o login, guarda o token em memória, coloca no cabeçalho de cada chamada
+    e renova antes de vencer (validade de 240 minutos).
+  </Accordion>
+  <Accordion title="Como escolho entre Sandbox e Produção?">
+    Pela opção `environment` ao criar o cliente: `sandbox` ou `production`. As credenciais de
+    cada ambiente são diferentes; gere as duas no [Portal de Vendas](https://portal.parcelecart.com.br/).
+  </Accordion>
+  <Accordion title="Se a conexão cair, o SDK pode cobrar duas vezes?">
+    Não. O SDK só repete automaticamente as **consultas**. Criação de link e cobrança nunca são
+    repetidas. Se uma cobrança terminar com erro de conexão, consulte o link antes de tentar de novo.
+  </Accordion>
+  <Accordion title="Onde fica o código-fonte?">
+    Todos os SDKs ficam no mesmo repositório público,
+    [github.com/parcele-cart/sdk](https://github.com/parcele-cart/sdk), cada linguagem na sua
+    pasta, com um guia completo de uso.
+  </Accordion>
+  <Accordion title="Encontrei um problema ou falta a minha linguagem">
+    Abra uma issue no [repositório dos SDKs](https://github.com/parcele-cart/sdk/issues) ou fale com
+    o [Suporte](/suporte). Falha de segurança: fale com o Suporte, nunca em issue pública.
+  </Accordion>
+</AccordionGroup>

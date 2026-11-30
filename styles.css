@@ -5,3 +5,27 @@ img.nav-logo {
   height: 2.5rem !important;
   width: auto !important;
 }
+
+/* Logo da linguagem ao lado do título das páginas de SDK (aba SDKs).
+   O título não traz o caminho da página; o bloco #content traz (data-page-href),
+   então o :has() escolhe o logo pela página. */
+#content-area:has(#content[data-page-href^="/sdks/"]:not([data-page-href="/sdks/visao-geral"])) #page-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+#content-area:has(#content[data-page-href^="/sdks/"]:not([data-page-href="/sdks/visao-geral"])) #page-title::before {
+  content: "";
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+#content-area:has(#content[data-page-href="/sdks/nodejs"]) #page-title::before { background-image: url("/images/sdks/nodejs.svg"); }
+#content-area:has(#content[data-page-href="/sdks/java"]) #page-title::before { background-image: url("/images/sdks/java.svg"); }
+#content-area:has(#content[data-page-href="/sdks/csharp"]) #page-title::before { background-image: url("/images/sdks/csharp.svg"); }
+#content-area:has(#content[data-page-href="/sdks/python"]) #page-title::before { background-image: url("/images/sdks/python.svg"); }
+#content-area:has(#content[data-page-href="/sdks/php"]) #page-title::before { background-image: url("/images/sdks/php.svg"); }
+#content-area:has(#content[data-page-href="/sdks/delphi"]) #page-title::before { background-image: url("/images/sdks/delphi.svg"); }

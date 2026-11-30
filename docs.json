@@ -171,6 +171,22 @@
         ]
       },
       {
+        "tab": "SDKs",
+        "icon": "cubes",
+        "groups": [
+          {
+            "group": "Introdução",
+            "icon": "book-open",
+            "pages": ["sdks/visao-geral"]
+          },
+          {
+            "group": "Linguagens",
+            "icon": "code",
+            "pages": ["sdks/nodejs", "sdks/java", "sdks/csharp", "sdks/python", "sdks/php", "sdks/delphi"]
+          }
+        ]
+      },
+      {
         "tab": "Suporte",
         "icon": "life-ring",
         "pages": ["suporte"]
