@@ -1,0 +1,658 @@
+---
+title: "Python"
+description: "SDK oficial para Python 3.9 ou mais novo: sem dependências, login automático e tipos para o editor e o mypy."
+icon: "/images/sdks/python.svg"
+---
+
+<Card title="parcelecart" icon="/images/sdks/python.svg" horizontal>
+  Python 3.9 ou mais novo · sem dependências · tipos para mypy e Pyright
+</Card>
+
+## <Icon icon="clipboard-list" iconType="solid" /> Pré-requisitos
+
+- Python **3.9 ou mais novo**.
+- `clientId` e `clientSecret` gerados no [Portal de Vendas](https://portal.parcelecart.com.br/).
+- Uso **só no servidor**.
+
+## <Icon icon="download" iconType="solid" /> Instalação
+
+<CodeGroup>
+```bash pip
+pip install parcelecart
+```
+
+```bash poetry
+poetry add parcelecart
+```
+
+```bash uv
+uv add parcelecart
+```
+</CodeGroup>
+
+Não instala nenhuma outra biblioteca: usa só a biblioteca padrão do Python.
+
+## <Icon icon="list-ol" iconType="solid" /> Primeiros passos
+
+<Steps>
+  <Step title="Guarde as credenciais em variáveis de ambiente">
+    Nunca no código.
+
+    ```bash
+    PARCELECART_CLIENT_ID=seu-client-id
+    PARCELECART_CLIENT_SECRET=seu-client-secret
+    ```
+  </Step>
+  <Step title="Crie o cliente uma vez">
+    Reaproveite a mesma instância em toda a aplicação. O cliente é seguro para várias threads.
+
+    ```python
+    import os
+    from parcelecart import ParceleCart
+
+    parcelecart = ParceleCart(
+        client_id=os.environ["PARCELECART_CLIENT_ID"],
+        client_secret=os.environ["PARCELECART_CLIENT_SECRET"],
+        environment="sandbox",  # troque para "production" quando for ao ar
+    )
+    ```
+  </Step>
+  <Step title="Crie o primeiro link de pagamento">
+    ```python
+    link = parcelecart.payment_links.create({
+        "valueLiquid": 15075,  # R$ 150,75 em centavos
+        "expirationDate": "2026-12-31",
+        "orders": [{"orderIds": ["PEDIDO-123"]}],
+    })
+
+    print(link["paymentUrl"])  # envie esta URL para o seu cliente pagar
+    ```
+  </Step>
+</Steps>
+
+O envio e a resposta são dicionários com **as mesmas chaves da API** (`valueLiquid`,
+`paymentUrl`). Os métodos ficam em `snake_case` (`payment_links.create`).
+
+## <Icon icon="key" iconType="solid" /> Onde vai o token?
+
+Você **não passa o token** em nenhum método. Na primeira chamada, o cliente faz o login com o
+seu `client_id` e `client_secret`, guarda o token em memória e o coloca no cabeçalho
+`Authorization: Bearer <token>` de todas as chamadas seguintes. Perto de vencer, ou se a API
+recusar o token, faz o login de novo sozinho.
+
+## <Icon icon="route" iconType="solid" /> Um fluxo completo
+
+O caminho mais comum, do pedido ao comprovante. Os exemplos usam o `parcelecart` criado em
+Primeiros passos.
+
+<Steps>
+  <Step title="Crie o link de pagamento">
+    Informe o valor, até quando o cliente pode pagar e o número do pedido no seu sistema.
+
+    ```python
+    link = parcelecart.payment_links.create({
+        "valueLiquid": 15075,  # R$ 150,75 em centavos
+        "expirationDate": "2026-12-31",
+        "orders": [{"orderIds": ["PEDIDO-123"]}],
+    })
+
+    print(link.get("id"))  # guarde no seu banco: é com ele que você consulta o link depois
+    ```
+  </Step>
+  <Step title="Envie a paymentUrl ao cliente">
+    A `paymentUrl` é o endereço da página de pagamento. Mande por e-mail, WhatsApp, SMS ou
+    coloque num botão do seu site.
+
+    ```python
+    mensagem = f"Olá, Maria! Para pagar o pedido PEDIDO-123, acesse: {link.get('paymentUrl')}"
+    # envie a mensagem pelo canal que você já usa com o cliente
+    ```
+
+    Prefere que a ParceleCart mande o e-mail? Ao criar o link, inclua
+    `"notifications": {"email": {"to": ["maria@exemplo.com"]}}`.
+  </Step>
+  <Step title="Confira se o cliente pagou">
+    Consulte o link e olhe o `status`. Ele começa em `PENDENTE` e vira `PAGO` quando o pagamento
+    é aprovado.
+
+    ```python
+    link_id = "c80115e5-1fcf-4370-a81c-c90530680c35"  # o id guardado no passo 1
+    detalhe = parcelecart.payment_links.get(link_id)
+
+    if detalhe.get("status") == "PAGO":
+        print("Pago em", detalhe.get("paymentDate"))  # pode liberar o pedido
+    ```
+
+    Para não ficar consultando de tempos em tempos, use [webhooks](/guias/webhooks/visao-geral):
+    a ParceleCart avisa o seu sistema assim que o link é pago.
+  </Step>
+  <Step title="Baixe o comprovante">
+    Com o link pago, gere o comprovante para enviar ao cliente ou guardar junto do pedido.
+
+    ```python
+    comprovante = parcelecart.payment_links.get_receipt_pdf(link_id)
+
+    print(comprovante.get("urlPdf"))  # endereço temporário do PDF
+    ```
+  </Step>
+</Steps>
+
+## <Icon icon="cubes" iconType="solid" /> Exemplos por recurso
+
+| Recurso | Métodos |
+|---|---|
+| `payment_links` | [`create`](#criar-um-link-de-pagamento), [`list`](#listar-links), [`get`](#consultar-um-link), [`get_receipt_pdf`](#baixar-o-comprovante), [`cancel`](#cancelar-um-link) |
+| `charges` | [`generate_pix_qr_code`](#gerar-um-pix-qr-code), [`pay_with_credit_card`](#cobrar-no-cartão-de-crédito), [`create_boleto_pix`](#gerar-um-bolepix) |
+| `orders` | [`upsert`](#associar-pedidos-a-um-link-ou-venda) |
+| `sales` | [`list`](#listar-vendas), [`get`](#consultar-uma-venda) |
+| `receivables` | [`get_daily`](#recebíveis-do-dia), [`get_monthly`](#recebíveis-do-mês) |
+| `simulator` | [`consult_payment_fees`](#simular-taxas) |
+
+Cada exemplo funciona sozinho: copie, troque os valores e rode. Valores enviados vão **em
+centavos**; os que voltam vêm **em reais**, salvo onde o exemplo avisa. Na resposta, use
+`.get("campo")`: um campo que não veio devolve `None` em vez de dar erro.
+
+### Criar um link de pagamento
+
+Gera uma página de pagamento da ParceleCart para um valor. O cliente abre o link e escolhe como
+pagar (cartão, Pix ou boleto), e você não precisa lidar com dados de cartão.
+
+```python
+link = parcelecart.payment_links.create({
+    "valueLiquid": 15075,  # R$ 150,75 em centavos
+    "expirationDate": "2026-12-31",  # último dia para pagar (AAAA-MM-DD)
+    "orders": [{"orderIds": ["PEDIDO-123"], "description": "Compra na loja online"}],
+    # daqui para baixo, tudo é opcional
+    "availableLinkMethods": ["CARD", "PIX_QR_CODE", "BOLETO"],  # formas de pagamento liberadas
+    "urlRedirect": "https://sualoja.com.br/obrigado",  # para onde o cliente vai depois de pagar
+    "notifications": {"email": {"to": ["maria@exemplo.com"]}},  # a ParceleCart envia o link por e-mail
+})
+
+print(link.get("id"))  # guarde no seu banco
+print(link.get("paymentUrl"))  # envie ao cliente
+```
+
+**O que volta:**
+
+- `id`: o identificador do link. Guarde: é com ele que você consulta, cancela e baixa o comprovante.
+- `paymentUrl`: o endereço da página de pagamento, para enviar ao cliente.
+- `status`: começa em `PENDENTE` (esperando o pagamento).
+- `valueLiquid`: o valor, agora **em reais** (`150.75`).
+
+<Tip>
+  Centavos são o valor em reais vezes 100, sem vírgula: R$ 150,75 vira `15075`. Enviar o valor em
+  reais é o erro mais comum. Veja [Valores monetários](/guias/conceitos/valores-monetarios).
+</Tip>
+
+Mais detalhes no guia [Link de pagamento](/guias/cobrancas/link-de-pagamento).
+
+### Consultar um link
+
+Mostra a situação de um link: se já foi pago, quando, e quais tentativas de pagamento houve. Use
+para conferir um pagamento ou mostrar o andamento ao cliente.
+
+```python
+detalhe = parcelecart.payment_links.get("c80115e5-1fcf-4370-a81c-c90530680c35")  # id que voltou ao criar o link
+
+print(detalhe.get("status"))  # PENDENTE, PROCESSANDO, PAGO, EXPIRADO, CANCELADO ou ESTORNADA
+print(detalhe.get("paymentDate"))  # data do pagamento (None enquanto não pagou)
+
+for tentativa in detalhe.get("payments", []):
+    print(tentativa.get("type"), tentativa.get("status"), tentativa.get("id_sale"))  # meio: CARD, PIX ou BOLETO
+```
+
+**O que volta:**
+
+- `status`: a situação do link. `PAGO` quer dizer que o cliente pagou.
+- `paymentDate`: quando foi pago.
+- `payments`: as tentativas de pagamento, com o meio (`type`) e, se paga, o `id_sale` (o id da
+  venda gerada, usado em [Consultar uma venda](#consultar-uma-venda)).
+- `orders`: os pedidos ligados ao link.
+
+<Tip>
+  Os status vêm em português e em maiúsculas. Compare com o texto exato (`"PAGO"`), sem traduzir.
+  Veja o [Ciclo de status](/guias/conceitos/ciclo-de-status).
+</Tip>
+
+Mais detalhes no guia [Consultar links](/guias/cobrancas/consultar-links).
+
+### Listar links
+
+Traz vários links de uma vez, de um período. Útil para relatórios e para conferir, no fim do dia,
+o que já foi pago.
+
+```python
+pagina = parcelecart.payment_links.list({
+    # obrigatórios: qual data olhar e o período
+    "dateType": "CREATION",  # data de criação (outras: DUE_DATE, UPDATE, PAYMENT_DATE)
+    "startDate": "2026-09-01",
+    "endDate": "2026-09-30",
+    "startTime": "00:00:00",
+    "endTime": "23:59:59",
+    # opcionais
+    "status": "PAGO",  # só os pagos
+    "page": 1,
+    "limit": 20,  # quantos links por página
+})
+
+for edge in pagina.get("edges", []):
+    node = edge.get("node", {})
+    print(node.get("id"), node.get("status"), node.get("valueLiquid"))
+
+if pagina.get("pageInfo", {}).get("hasNextPage"):
+    pass  # ainda há links: repita a chamada com "page": 2
+```
+
+**O que volta:**
+
+- `edges`: a lista. Cada item traz o link em `node` (`id`, `status`, `valueLiquid` em reais,
+  `paymentUrl`…).
+- `pageInfo.totalItems`: quantos links o filtro encontrou.
+- `pageInfo.hasNextPage`: `True` se há mais páginas.
+
+<Warning>
+  O período é obrigatório: `dateType`, `startDate`, `endDate`, `startTime` e `endTime`. Se faltar
+  algum, a API recusa o pedido com `BadRequestError`.
+</Warning>
+
+Mais detalhes no guia [Consultar links](/guias/cobrancas/consultar-links).
+
+### Cancelar um link
+
+Impede que o cliente pague um link que ainda está pendente. Use quando o pedido foi desfeito ou o
+valor mudou (nesse caso, cancele e crie outro).
+
+```python
+resposta = parcelecart.payment_links.cancel("c80115e5-1fcf-4370-a81c-c90530680c35")
+
+print(resposta.get("message"))  # "Link de pagamento cancelado com sucesso"
+```
+
+**O que volta:**
+
+- `message`: a confirmação, em texto. O link passa a ter o status `CANCELADO`.
+
+<Warning>
+  Só dá para cancelar o que ainda não foi pago. Cobrança já paga com cartão não é cancelada pela
+  API: fale com o [suporte](/suporte).
+</Warning>
+
+Mais detalhes no guia [Cancelar cobrança](/guias/cobrancas/cancelar-cobranca).
+
+### Baixar o comprovante
+
+Gera o comprovante de um link já pago, para enviar ao cliente ou guardar junto do pedido.
+
+```python
+from urllib.request import urlretrieve
+
+comprovante = parcelecart.payment_links.get_receipt_pdf("c80115e5-1fcf-4370-a81c-c90530680c35")
+
+url_pdf = comprovante.get("urlPdf")
+if url_pdf:
+    # a URL expira: baixe o PDF agora e guarde o arquivo, não a URL
+    urlretrieve(url_pdf, "comprovante-PEDIDO-123.pdf")
+```
+
+**O que volta:**
+
+- `urlPdf`: o endereço **temporário** do PDF.
+- `data`: o mesmo conteúdo em texto (`header` com título e logo, `body` com pares `key`/`value`),
+  caso você queira montar o comprovante na sua própria tela.
+
+<Warning>
+  Só existe comprovante de link **pago**. Confira antes se o `status` é `PAGO`.
+</Warning>
+
+Mais detalhes no guia [Comprovante em PDF](/guias/cobrancas/comprovante-pdf).
+
+### Gerar um Pix QR Code
+
+Cria uma cobrança Pix e devolve o QR Code e o código "copia e cola", para você mostrar na sua
+própria tela, sem mandar o cliente para a página da ParceleCart.
+
+```python
+pix = parcelecart.charges.generate_pix_qr_code({
+    "paymentLink": {
+        "valueLiquid": 15075,  # R$ 150,75 em centavos
+        "expirationDate": "2026-12-31",
+        "orders": [{"orderIds": ["PEDIDO-123"]}],
+    },
+})
+
+if pix.get("errors"):
+    print("Pix não gerado:", pix.get("message"), pix.get("errors"))
+else:
+    qr = pix.get("pixQrCode", {})
+    print(qr.get("emv"))  # código copia e cola: mostre como texto
+    print(qr.get("qrcode", {}).get("base64"))  # imagem do QR Code: use num <img src="...">
+    print(pix.get("idPaymentLink"))  # id do link criado junto: consulte-o para saber se pagou
+```
+
+**O que volta:**
+
+- `pixQrCode.emv`: o código Pix **copia e cola**, um texto longo que o cliente cola no app do banco.
+- `pixQrCode.qrcode.base64`: a imagem do QR Code, pronta para exibir.
+- `idPaymentLink`: o id do link criado junto. Use em [Consultar um link](#consultar-um-link) para
+  saber se o Pix foi pago.
+- `errors`: os problemas encontrados. Pode vir preenchido mesmo sem exceção, por isso o `if`.
+
+<Tip>
+  Mostre sempre o código copia e cola junto do QR Code: quem está pagando pelo celular não consegue
+  escanear a própria tela.
+</Tip>
+
+Mais detalhes no guia [Pix QR Code](/guias/cobrancas/pix-qr-code).
+
+### Cobrar no cartão de crédito
+
+Cobra direto no cartão, dentro do seu site ou sistema, sem a página da ParceleCart: cria o link e
+cobra numa chamada só. Como você recebe os dados do cartão, precisa seguir as regras de segurança
+do PCI-DSS; se puder, prefira o link de pagamento.
+
+```python
+cobranca = parcelecart.charges.pay_with_credit_card({
+    "customer": {
+        "name": "Maria Silva",
+        "email": "maria@exemplo.com",
+        "document": "12345678909",  # CPF ou CNPJ, só números
+    },
+    "payment": {"paymentMethod": "CREDIT_CARD", "installment": 3},  # em 3 parcelas
+    "cardInfo": {
+        "number": "4761120000000148",
+        "holderName": "MARIA SILVA",  # como está impresso no cartão
+        "month": 12,  # validade: mês
+        "year": 2034,  # validade: ano com 4 dígitos
+        "cvv": "111",
+    },
+    "paymentLink": {
+        "valueBrute": 15075,  # R$ 150,75 em centavos (aqui o campo é valueBrute)
+        "expirationDate": "2026-12-31",
+        "orders": [{"orderIds": ["PEDIDO-123"]}],
+    },
+})
+
+if cobranca.get("status") == "PAGO":
+    print("Aprovado! Link:", cobranca.get("idPaymentLink"))
+else:
+    print("Não aprovado:", cobranca.get("message"))  # ex.: cartão recusado
+```
+
+**O que volta:**
+
+- `status`: `PAGO` quando aprovado. `PENDENTE` ou `PROCESSANDO` querem dizer que ainda está em
+  análise: confira depois pelo link.
+- `message`: o motivo, em texto amigável (por exemplo, a recusa do cartão).
+- `idPaymentLink`: o id do link criado para esta cobrança.
+
+<Warning>
+  Cartão recusado **não** gera exceção: o código segue normalmente e o resultado vem em `status` e
+  `message`. Confira sempre o `status` antes de liberar o pedido. No Sandbox, o cartão
+  `4761120000000148` (validade 12/34, CVV 111) aprova parcelado, o `4548812049400004`
+  (CVV 123) aprova à vista e o `4111111111111111` simula uma recusa. Veja
+  [Simular pagamento](/api-reference/simular-pagamento).
+</Warning>
+
+Mais detalhes no guia [Cartão de crédito](/guias/cobrancas/cartao-de-credito).
+
+### Gerar um Bolepix
+
+Emite um boleto que traz também um Pix QR Code no mesmo PDF (daí o nome Bolepix): o cliente
+escolhe se paga pelo código de barras ou pelo Pix.
+
+```python
+bolepix = parcelecart.charges.create_boleto_pix({
+    "customer": {"name": "Maria Silva", "email": "maria@exemplo.com", "document": "12345678909"},
+    "payment": {
+        "valueLiquid": 15075,  # R$ 150,75 em centavos
+        "dueDate": "2026-12-31",  # vencimento (AAAA-MM-DD)
+        "orders": [{"orderIds": ["PEDIDO-123"]}],
+        "showPixOnPDF": True,  # coloca o Pix no PDF (é isso que faz dele um Bolepix)
+        "showDocument": True,  # gera o PDF do boleto
+        "showImagesBase64": False,  # True devolve também as imagens em base64
+    },
+})
+
+if bolepix.get("errors"):
+    print("Boleto não gerado:", bolepix.get("message"), bolepix.get("errors"))
+else:
+    documento = bolepix.get("paymentLink", {}).get("chargeDocument", {})
+    pagamento = bolepix.get("payment", {})
+    print(documento.get("urlPdf"))  # PDF para enviar ao cliente
+    print(pagamento.get("boleto", {}).get("bankLine"))  # linha digitável
+    print(pagamento.get("pix", {}).get("emv"))  # Pix copia e cola
+```
+
+**O que volta:**
+
+- `paymentLink.chargeDocument.urlPdf`: o PDF do boleto, para enviar ao cliente.
+- `payment.boleto.bankLine`: a linha digitável (os números que o cliente digita no app do banco).
+- `payment.pix.emv`: o código Pix copia e cola.
+- `paymentLink.paymentLinkId`: o id do link criado junto; consulte-o para saber se foi pago.
+
+<Warning>
+  Valor mínimo de **R$ 5,00** (`500` centavos). O vencimento (`dueDate`) pode ser ajustado para
+  até dois dias úteis antes da expiração do link, por causa do prazo de compensação dos bancos.
+</Warning>
+
+Mais detalhes no guia [Boleto e Bolepix](/guias/cobrancas/boleto-e-bolepix).
+
+### Associar pedidos a um link ou venda
+
+Liga os pedidos do seu sistema (número do pedido, nota fiscal, protocolo) a um link ou a uma venda
+que já existe. Use quando o pedido não foi informado na criação ou mudou depois.
+
+```python
+parcelecart.orders.upsert({
+    "idTypeAllocated": "c80115e5-1fcf-4370-a81c-c90530680c35",  # id do link (ou da venda)
+    "typeAllocated": "PAYMENTS",  # PAYMENTS = link de pagamento; SALES = venda
+    "orders": [{"orderIds": ["PEDIDO-123", "PEDIDO-124"], "description": "Pedido entregue em duas partes"}],
+})
+
+# chegou aqui sem exceção: os pedidos foram gravados
+```
+
+**O que volta:**
+
+- Nada (`None`). Se a chamada não lançar exceção, os pedidos foram gravados.
+
+<Warning>
+  A lista enviada **substitui** a que já existia. Para acrescentar um pedido, envie todos de novo:
+  os antigos e o novo.
+</Warning>
+
+Mais detalhes no guia [Pedidos](/guias/pedidos).
+
+### Listar vendas
+
+Uma venda é um pagamento aprovado, feito por link ou na maquininha. Liste as vendas de um período
+para conciliar, isto é, conferir valores, bandeiras e parcelas com o que entrou na conta.
+
+```python
+pagina = parcelecart.sales.list({
+    # obrigatórios: o período
+    "startDate": "2026-09-01",
+    "endDate": "2026-09-30",
+    "startTime": "00:00:00",
+    "endTime": "23:59:59",
+    # opcionais
+    "status": "CONFIRMADA",  # só vendas confirmadas
+    "typeOfSale": "LINK",  # só as feitas por link (POS = maquininha)
+    "page": 1,
+    "limit": 20,
+})
+
+for edge in pagina.get("edges", []):
+    venda = edge.get("node", {})
+    print(venda.get("id"), venda.get("dateOfSale"), venda.get("typeOfPayment"), venda.get("valueBrute"))
+```
+
+**O que volta:**
+
+- `edges`: a lista. Cada `node` traz `id`, `dateOfSale` (data da venda), `typeOfPayment` (ex.:
+  `PIX`, `Crédito Parcelado`), `brand` (bandeira) e `installment` (parcelas).
+- `valueBrute` e `valueLiquid`: o valor pago pelo cliente e o que fica para você depois das taxas,
+  em reais.
+- `pageInfo.hasNextPage`: `True` se há mais páginas.
+
+<Warning>
+  O período (`startDate`, `endDate`, `startTime` e `endTime`) é obrigatório. Se faltar algum, a
+  API recusa o pedido com `BadRequestError`.
+</Warning>
+
+Mais detalhes no guia [Vendas](/guias/vendas).
+
+### Consultar uma venda
+
+Traz todos os detalhes de uma venda: a taxa cobrada, o cartão (mascarado), os comprovantes e, no
+Pix, o identificador e2e.
+
+```python
+venda = parcelecart.sales.get("fb8410ef-b4cb-44a2-9b9f-f02786a4d8c1")  # o id_sale da tentativa paga
+
+print(venda.get("status"), venda.get("typeOfPayment"), venda.get("valueBrute"))
+print(venda.get("fee_tr"))  # taxa da transação
+print(venda.get("clientReceipt"))  # comprovante da via do cliente
+print(venda.get("endToEnd"))  # só no Pix
+```
+
+**O que volta:**
+
+- `status`: `CONFIRMADA` quando a venda está confirmada.
+- `fee_tr`: a taxa cobrada na transação.
+- `clientReceipt` e `merchantReceipt`: os comprovantes da via do cliente e da via da loja, em texto.
+- `endToEnd`: no Pix, o identificador e2e ("end-to-end"), o código único que o Banco Central dá a
+  cada Pix. Serve para rastrear o pagamento com o banco do cliente.
+
+<Tip>
+  Onde achar o id da venda: no `id_sale` de [Consultar um link](#consultar-um-link) ou no `node.id`
+  de [Listar vendas](#listar-vendas).
+</Tip>
+
+Mais detalhes no guia [Vendas](/guias/vendas).
+
+### Recebíveis do mês
+
+Recebível é o dinheiro que você tem a receber pelas vendas aprovadas, já sem as taxas. O relatório
+do mês mostra quanto cai na sua conta em cada dia.
+
+```python
+dias = parcelecart.receivables.get_monthly(2026, 9)  # setembro de 2026
+
+for dia in dias:
+    print(dia.get("day"), dia.get("value"))  # ex.: Tue 9 01 2026 R$ 204,75
+```
+
+**O que volta:**
+
+- Uma lista com um item por dia: `day` (o dia) e `value` (quanto cai nesse dia).
+
+<Tip>
+  Os valores vêm como texto já formatado em reais (`"R$ 204,75"`), prontos para mostrar. Para fazer
+  contas, converta antes para número.
+</Tip>
+
+Mais detalhes no guia [Recebíveis](/guias/recebiveis).
+
+### Recebíveis do dia
+
+Detalha um dia: quanto entra de cartão, por bandeira (crédito e débito), e quanto entra de Pix.
+
+```python
+dia = parcelecart.receivables.get_daily(2026, 9, 2)  # 2 de setembro de 2026
+
+for cartao in dia.get("cardReceivables", []):
+    print(cartao.get("brand"), "crédito:", cartao.get("creditValue"), "débito:", cartao.get("debitValue"))
+print("Pix:", dia.get("pixReceivables"))
+```
+
+**O que volta:**
+
+- `cardReceivables`: uma linha por bandeira (`brand`), com `creditValue` e `debitValue`.
+- `pixReceivables`: o total de Pix do dia.
+
+<Tip>
+  Ano, mês e dia aceitam número ou texto: `get_daily(2026, 9, 2)` e `get_daily("2026", "09", "02")`
+  consultam o mesmo dia. Os valores voltam como texto em reais (`"R$ 240,00"`).
+</Tip>
+
+Mais detalhes no guia [Recebíveis](/guias/recebiveis).
+
+### Simular taxas
+
+Calcula, antes de cobrar, quanto o cliente vai pagar em cada forma de pagamento: crédito de 1x até
+o máximo de parcelas, débito e Pix, já com as taxas.
+
+```python
+simulacao = parcelecart.simulator.consult_payment_fees({
+    "value": 15075,  # R$ 150,75 em centavos
+    "typeOut": "PRICE",  # resposta em reais (CENTS = em centavos)
+})
+
+for opcao in simulacao.get("CREDIT_CARD", []):
+    print(f"{opcao.get('installment')}x de R$ {opcao.get('installment_amount')} (total R$ {opcao.get('total_amount')})")
+print("Débito: R$", simulacao.get("DEBIT", {}).get("total_amount"))
+print("Pix: R$", simulacao.get("PIX", {}).get("total_amount"))
+```
+
+**O que volta:**
+
+- `CREDIT_CARD`: uma opção por número de parcelas, com `installment` (parcelas),
+  `installment_amount` (valor de cada parcela) e `total_amount` (total com taxas).
+- `DEBIT` e `PIX`: uma opção cada, com os mesmos campos.
+- `total_effective_cost`: o CET (Custo Efetivo Total) de cada opção, em percentual: o custo real,
+  somando juros e tarifas. Serve para comparar parcelamentos.
+
+<Tip>
+  Com `"typeOut": "PRICE"`, os valores voltam em reais, prontos para mostrar no checkout. O `value`
+  enviado continua em centavos.
+</Tip>
+
+Mais detalhes no guia [Simulador de taxas](/guias/simulador-de-taxas).
+
+## <Icon icon="spell-check" iconType="solid" /> Tipos
+
+Os tipos de envio e de resposta vêm prontos (`TypedDict`). O editor completa as chaves e mostra a
+descrição de cada campo, e o mypy ou o Pyright avisam antes de rodar:
+
+```python
+parcelecart.payment_links.create({"valueLiquid": 100, "expirationDate": "2026-12-31"})
+# ✗ falta "orders"
+
+if link.get("status") == "APROVADO": ...
+# ✗ "APROVADO" não é um status de link
+```
+
+## <Icon icon="triangle-exclamation" iconType="solid" /> Erros
+
+| Classe | Quando | `status` |
+|---|---|---|
+| `BadRequestError` | Dados recusados pela API | 400 |
+| `AuthenticationError` | Credenciais inválidas | 401 |
+| `NotFoundError` | Recurso não existe | 404 |
+| `ParceleCartConnectionError` | Sem resposta: rede ou tempo esgotado | 0 |
+| `ParceleCartError` | Base de todos; qualquer outro status | o da resposta |
+
+```python
+from parcelecart import BadRequestError, ParceleCartError
+
+try:
+    parcelecart.payment_links.create(request)
+except BadRequestError as error:
+    print("Corrija os dados:", error.messages)
+except ParceleCartError as error:
+    print(error.status, error)
+```
+
+**Cartão recusado não é exceção:** o resultado volta no `status` e na `message` da cobrança.
+
+## <Icon icon="arrow-right" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Guia completo no GitHub" icon="github" href="https://github.com/parcele-cart/sdk/tree/main/python">
+    Todas as opções, exemplos de cada recurso e o detalhe dos erros.
+  </Card>
+  <Card title="Cobranças" icon="receipt" href="/guias/cobrancas/visao-geral">
+    Entenda cada forma de cobrança antes de escolher a sua.
+  </Card>
+</CardGroup>

@@ -1,0 +1,673 @@
+---
+title: "PHP"
+description: "SDK oficial para PHP 7.4 ou mais novo: sem dependências, login automático e token reaproveitado entre requisições."
+icon: "/images/sdks/php.svg"
+---
+
+<Card title="parcelecart/sdk" icon="/images/sdks/php.svg" horizontal>
+  PHP 7.4 ou mais novo · só precisa de curl e json · funciona com ou sem Composer
+</Card>
+
+## <Icon icon="clipboard-list" iconType="solid" /> Pré-requisitos
+
+- PHP **7.4 ou mais novo**, com as extensões `curl` e `json` (já vêm na maioria das hospedagens).
+- `clientId` e `clientSecret` gerados no [Portal de Vendas](https://portal.parcelecart.com.br/).
+- Uso **só no servidor**.
+
+## <Icon icon="download" iconType="solid" /> Instalação
+
+<CodeGroup>
+```bash Composer
+composer require parcelecart/sdk
+```
+
+```php Sem Composer
+// Hospedagem sem terminal: copie a pasta do SDK para o projeto e carregue o autoload dele.
+require __DIR__ . '/parcelecart-sdk/autoload.php';
+```
+</CodeGroup>
+
+## <Icon icon="list-ol" iconType="solid" /> Primeiros passos
+
+<Steps>
+  <Step title="Guarde as credenciais em variáveis de ambiente">
+    Nunca no código.
+
+    ```bash
+    PARCELECART_CLIENT_ID=seu-client-id
+    PARCELECART_CLIENT_SECRET=seu-client-secret
+    ```
+  </Step>
+  <Step title="Crie o cliente">
+    ```php
+    use ParceleCart\Sdk\ParceleCart;
+
+    $parcelecart = new ParceleCart([
+        'clientId' => (string) getenv('PARCELECART_CLIENT_ID'),
+        'clientSecret' => (string) getenv('PARCELECART_CLIENT_SECRET'),
+        'environment' => 'sandbox', // troque para 'production' quando for ao ar
+    ]);
+    ```
+  </Step>
+  <Step title="Crie o primeiro link de pagamento">
+    ```php
+    $link = $parcelecart->paymentLinks()->create([
+        'valueLiquid' => 15075, // R$ 150,75 em centavos
+        'expirationDate' => '2026-12-31',
+        'orders' => [['orderIds' => ['PEDIDO-123']]],
+    ]);
+
+    echo $link->paymentUrl; // envie esta URL para o seu cliente pagar
+    ```
+  </Step>
+</Steps>
+
+Você pode enviar um array simples, como acima, ou o objeto do modelo (`new PaymentLinkRequest()`).
+A resposta sempre volta como objeto tipado.
+
+## <Icon icon="key" iconType="solid" /> Onde vai o token?
+
+Você **não passa o token** em nenhum método. Na primeira chamada, o cliente faz o login com o
+seu `clientId` e `clientSecret`, guarda o token e o coloca no cabeçalho
+`Authorization: Bearer <token>` de todas as chamadas seguintes. Perto de vencer, ou se a API
+recusar o token, faz o login de novo sozinho.
+
+### Reaproveitar o token no PHP-FPM
+
+No PHP-FPM (Apache, Nginx, hospedagem comum), cada requisição do site começa do zero e o token em
+memória se perde: seria um login por página. Para reaproveitar o token entre requisições, guarde-o
+num arquivo:
+
+```php
+use ParceleCart\Sdk\Token\FileTokenStore;
+
+$parcelecart = new ParceleCart([
+    'clientId' => (string) getenv('PARCELECART_CLIENT_ID'),
+    'clientSecret' => (string) getenv('PARCELECART_CLIENT_SECRET'),
+    'environment' => 'production',
+    'tokenStore' => new FileTokenStore('/var/lib/minha-loja/parcelecart-token.json'),
+]);
+```
+
+<Warning>
+  Use uma pasta **fora da pasta pública do site** (o SDK recusa um caminho dentro do
+  `DOCUMENT_ROOT`). O arquivo guarda o token, nunca o `clientSecret`, e é criado com permissão
+  `0600`. Já usa Redis, APCu ou cache PSR-16? Implemente a `TokenStoreInterface` em cima dele.
+</Warning>
+
+## <Icon icon="route" iconType="solid" /> Um fluxo completo
+
+O caminho mais comum, do pedido ao comprovante. Os exemplos usam o `$parcelecart` criado em
+Primeiros passos.
+
+<Steps>
+  <Step title="Crie o link de pagamento">
+    Informe o valor, até quando o cliente pode pagar e o número do pedido no seu sistema.
+
+    ```php
+    $link = $parcelecart->paymentLinks()->create([
+        'valueLiquid' => 15075, // R$ 150,75 em centavos
+        'expirationDate' => '2026-12-31',
+        'orders' => [['orderIds' => ['PEDIDO-123']]],
+    ]);
+
+    echo $link->id; // guarde no seu banco: é com ele que você consulta o link depois
+    ```
+  </Step>
+  <Step title="Envie a paymentUrl ao cliente">
+    A `paymentUrl` é o endereço da página de pagamento. Mande por e-mail, WhatsApp, SMS ou
+    coloque num botão do seu site.
+
+    ```php
+    $mensagem = "Olá, Maria! Para pagar o pedido PEDIDO-123, acesse: {$link->paymentUrl}";
+    // envie a mensagem pelo canal que você já usa com o cliente
+    ```
+
+    Prefere que a ParceleCart mande o e-mail? Ao criar o link, inclua
+    `'notifications' => ['email' => ['to' => ['maria@exemplo.com']]]`.
+  </Step>
+  <Step title="Confira se o cliente pagou">
+    Consulte o link e olhe o `status`. Ele começa em `PENDENTE` e vira `PAGO` quando o pagamento
+    é aprovado.
+
+    ```php
+    $linkId = 'c80115e5-1fcf-4370-a81c-c90530680c35'; // o id guardado no passo 1
+    $detalhe = $parcelecart->paymentLinks()->get($linkId);
+
+    if ($detalhe->status === 'PAGO') {
+        echo 'Pago em ', $detalhe->paymentDate; // pode liberar o pedido
+    }
+    ```
+
+    Para não ficar consultando de tempos em tempos, use [webhooks](/guias/webhooks/visao-geral):
+    a ParceleCart avisa o seu sistema assim que o link é pago.
+  </Step>
+  <Step title="Baixe o comprovante">
+    Com o link pago, gere o comprovante para enviar ao cliente ou guardar junto do pedido.
+
+    ```php
+    $comprovante = $parcelecart->paymentLinks()->getReceiptPdf($linkId);
+
+    echo $comprovante->urlPdf; // endereço temporário do PDF
+    ```
+  </Step>
+</Steps>
+
+## <Icon icon="cubes" iconType="solid" /> Exemplos por recurso
+
+| Recurso | Métodos |
+|---|---|
+| `paymentLinks()` | [`create`](#criar-um-link-de-pagamento), [`list`](#listar-links), [`get`](#consultar-um-link), [`getReceiptPdf`](#baixar-o-comprovante), [`cancel`](#cancelar-um-link) |
+| `charges()` | [`generatePixQrCode`](#gerar-um-pix-qr-code), [`payWithCreditCard`](#cobrar-no-cartão-de-crédito), [`createBoletoPix`](#gerar-um-bolepix) |
+| `orders()` | [`upsert`](#associar-pedidos-a-um-link-ou-venda) |
+| `sales()` | [`list`](#listar-vendas), [`get`](#consultar-uma-venda) |
+| `receivables()` | [`getDaily`](#recebíveis-do-dia), [`getMonthly`](#recebíveis-do-mês) |
+| `simulator()` | [`consultPaymentFees`](#simular-taxas) |
+
+Cada exemplo funciona sozinho: copie, troque os valores e rode. Valores enviados vão **em
+centavos**; os que voltam vêm **em reais**, salvo onde o exemplo avisa. Na resposta, qualquer
+campo pode vir `null`: por isso alguns exemplos usam `?? ''` ou conferem antes de usar.
+
+### Criar um link de pagamento
+
+Gera uma página de pagamento da ParceleCart para um valor. O cliente abre o link e escolhe como
+pagar (cartão, Pix ou boleto), e você não precisa lidar com dados de cartão.
+
+```php
+$link = $parcelecart->paymentLinks()->create([
+    'valueLiquid' => 15075, // R$ 150,75 em centavos
+    'expirationDate' => '2026-12-31', // último dia para pagar (AAAA-MM-DD)
+    'orders' => [['orderIds' => ['PEDIDO-123'], 'description' => 'Compra na loja online']],
+    // daqui para baixo, tudo é opcional
+    'availableLinkMethods' => ['CARD', 'PIX_QR_CODE', 'BOLETO'], // formas de pagamento liberadas
+    'urlRedirect' => 'https://sualoja.com.br/obrigado', // para onde o cliente vai depois de pagar
+    'notifications' => ['email' => ['to' => ['maria@exemplo.com']]], // a ParceleCart envia o link por e-mail
+]);
+
+echo $link->id, PHP_EOL; // guarde no seu banco
+echo $link->paymentUrl, PHP_EOL; // envie ao cliente
+```
+
+**O que volta:**
+
+- `id`: o identificador do link. Guarde: é com ele que você consulta, cancela e baixa o comprovante.
+- `paymentUrl`: o endereço da página de pagamento, para enviar ao cliente.
+- `status`: começa em `PENDENTE` (esperando o pagamento).
+- `valueLiquid`: o valor, agora **em reais** (`150.75`).
+
+<Tip>
+  Centavos são o valor em reais vezes 100, sem vírgula: R$ 150,75 vira `15075`. Enviar o valor em
+  reais é o erro mais comum. Veja [Valores monetários](/guias/conceitos/valores-monetarios).
+</Tip>
+
+Mais detalhes no guia [Link de pagamento](/guias/cobrancas/link-de-pagamento).
+
+### Consultar um link
+
+Mostra a situação de um link: se já foi pago, quando, e quais tentativas de pagamento houve. Use
+para conferir um pagamento ou mostrar o andamento ao cliente.
+
+```php
+$detalhe = $parcelecart->paymentLinks()->get('c80115e5-1fcf-4370-a81c-c90530680c35'); // id que voltou ao criar o link
+
+echo $detalhe->status, PHP_EOL; // PENDENTE, PROCESSANDO, PAGO, EXPIRADO, CANCELADO ou ESTORNADA
+echo $detalhe->paymentDate, PHP_EOL; // data do pagamento (null enquanto não pagou)
+
+foreach ($detalhe->payments ?? [] as $tentativa) {
+    echo $tentativa->type, ' ', $tentativa->status, ' ', $tentativa->id_sale, PHP_EOL; // meio: CARD, PIX ou BOLETO
+}
+```
+
+**O que volta:**
+
+- `status`: a situação do link. `PAGO` quer dizer que o cliente pagou.
+- `paymentDate`: quando foi pago.
+- `payments`: as tentativas de pagamento, com o meio (`type`) e, se paga, o `id_sale` (o id da
+  venda gerada, usado em [Consultar uma venda](#consultar-uma-venda)).
+- `orders`: os pedidos ligados ao link.
+
+<Tip>
+  Os status vêm em português e em maiúsculas. Compare com o texto exato (`'PAGO'`), sem traduzir,
+  ou use as constantes de `PaymentLinkStatus` (`PaymentLinkStatus::PAGO`). Veja o
+  [Ciclo de status](/guias/conceitos/ciclo-de-status).
+</Tip>
+
+Mais detalhes no guia [Consultar links](/guias/cobrancas/consultar-links).
+
+### Listar links
+
+Traz vários links de uma vez, de um período. Útil para relatórios e para conferir, no fim do dia,
+o que já foi pago.
+
+```php
+$pagina = $parcelecart->paymentLinks()->list([
+    // obrigatórios: qual data olhar e o período
+    'dateType' => 'CREATION', // data de criação (outras: DUE_DATE, UPDATE, PAYMENT_DATE)
+    'startDate' => '2026-09-01',
+    'endDate' => '2026-09-30',
+    'startTime' => '00:00:00',
+    'endTime' => '23:59:59',
+    // opcionais
+    'status' => 'PAGO', // só os pagos
+    'page' => 1,
+    'limit' => 20, // quantos links por página
+]);
+
+foreach ($pagina->edges ?? [] as $edge) {
+    $link = $edge->node;
+    if ($link !== null) {
+        echo $link->id, ' ', $link->status, ' ', $link->valueLiquid, PHP_EOL;
+    }
+}
+
+if ($pagina->pageInfo->hasNextPage ?? false) {
+    // ainda há links: repita a chamada com 'page' => 2
+}
+```
+
+**O que volta:**
+
+- `edges`: a lista. Cada item traz o link em `node` (`id`, `status`, `valueLiquid` em reais,
+  `paymentUrl`…).
+- `pageInfo->totalItems`: quantos links o filtro encontrou.
+- `pageInfo->hasNextPage`: `true` se há mais páginas.
+
+<Warning>
+  O período é obrigatório: `dateType`, `startDate`, `endDate`, `startTime` e `endTime`. Se faltar
+  algum, a API recusa o pedido com `BadRequestException`.
+</Warning>
+
+Mais detalhes no guia [Consultar links](/guias/cobrancas/consultar-links).
+
+### Cancelar um link
+
+Impede que o cliente pague um link que ainda está pendente. Use quando o pedido foi desfeito ou o
+valor mudou (nesse caso, cancele e crie outro).
+
+```php
+$resposta = $parcelecart->paymentLinks()->cancel('c80115e5-1fcf-4370-a81c-c90530680c35');
+
+echo $resposta->message; // "Link de pagamento cancelado com sucesso"
+```
+
+**O que volta:**
+
+- `message`: a confirmação, em texto. O link passa a ter o status `CANCELADO`.
+
+<Warning>
+  Só dá para cancelar o que ainda não foi pago. Cobrança já paga com cartão não é cancelada pela
+  API: fale com o [suporte](/suporte).
+</Warning>
+
+Mais detalhes no guia [Cancelar cobrança](/guias/cobrancas/cancelar-cobranca).
+
+### Baixar o comprovante
+
+Gera o comprovante de um link já pago, para enviar ao cliente ou guardar junto do pedido.
+
+```php
+$comprovante = $parcelecart->paymentLinks()->getReceiptPdf('c80115e5-1fcf-4370-a81c-c90530680c35');
+
+if ($comprovante->urlPdf !== null) {
+    // a URL expira: baixe o PDF agora e guarde o arquivo, não a URL
+    copy($comprovante->urlPdf, 'comprovante-PEDIDO-123.pdf'); // copy() baixa da URL e salva no disco
+}
+```
+
+**O que volta:**
+
+- `urlPdf`: o endereço **temporário** do PDF.
+- `data`: o mesmo conteúdo em texto (`header` com título e logo, `body` com pares `key`/`value`),
+  caso você queira montar o comprovante na sua própria tela.
+
+<Warning>
+  Só existe comprovante de link **pago**. Confira antes se o `status` é `PAGO`.
+</Warning>
+
+Mais detalhes no guia [Comprovante em PDF](/guias/cobrancas/comprovante-pdf).
+
+### Gerar um Pix QR Code
+
+Cria uma cobrança Pix e devolve o QR Code e o código "copia e cola", para você mostrar na sua
+própria tela, sem mandar o cliente para a página da ParceleCart.
+
+```php
+$pix = $parcelecart->charges()->generatePixQrCode([
+    'paymentLink' => [
+        'valueLiquid' => 15075, // R$ 150,75 em centavos
+        'expirationDate' => '2026-12-31',
+        'orders' => [['orderIds' => ['PEDIDO-123']]],
+    ],
+]);
+
+if (!empty($pix->errors)) {
+    echo 'Pix não gerado: ', $pix->message, ' ', implode('; ', $pix->errors);
+} else {
+    echo $pix->pixQrCode->emv ?? '', PHP_EOL; // código copia e cola: mostre como texto
+    echo $pix->pixQrCode->qrcode->base64 ?? '', PHP_EOL; // imagem do QR Code: use num <img src="...">
+    echo $pix->idPaymentLink, PHP_EOL; // id do link criado junto: consulte-o para saber se pagou
+}
+```
+
+**O que volta:**
+
+- `pixQrCode->emv`: o código Pix **copia e cola**, um texto longo que o cliente cola no app do banco.
+- `pixQrCode->qrcode->base64`: a imagem do QR Code, pronta para exibir.
+- `idPaymentLink`: o id do link criado junto. Use em [Consultar um link](#consultar-um-link) para
+  saber se o Pix foi pago.
+- `errors`: os problemas encontrados. Pode vir preenchido mesmo sem exceção, por isso o `if`.
+
+<Tip>
+  Mostre sempre o código copia e cola junto do QR Code: quem está pagando pelo celular não consegue
+  escanear a própria tela.
+</Tip>
+
+Mais detalhes no guia [Pix QR Code](/guias/cobrancas/pix-qr-code).
+
+### Cobrar no cartão de crédito
+
+Cobra direto no cartão, dentro do seu site ou sistema, sem a página da ParceleCart: cria o link e
+cobra numa chamada só. Como você recebe os dados do cartão, precisa seguir as regras de segurança
+do PCI-DSS; se puder, prefira o link de pagamento.
+
+```php
+$cobranca = $parcelecart->charges()->payWithCreditCard([
+    'customer' => [
+        'name' => 'Maria Silva',
+        'email' => 'maria@exemplo.com',
+        'document' => '12345678909', // CPF ou CNPJ, só números
+    ],
+    'payment' => ['paymentMethod' => 'CREDIT_CARD', 'installment' => 3], // em 3 parcelas
+    'cardInfo' => [
+        'number' => '4761120000000148',
+        'holderName' => 'MARIA SILVA', // como está impresso no cartão
+        'month' => 12, // validade: mês
+        'year' => 2034, // validade: ano com 4 dígitos
+        'cvv' => '111',
+    ],
+    'paymentLink' => [
+        'valueBrute' => 15075, // R$ 150,75 em centavos (aqui o campo é valueBrute)
+        'expirationDate' => '2026-12-31',
+        'orders' => [['orderIds' => ['PEDIDO-123']]],
+    ],
+]);
+
+if ($cobranca->status === 'PAGO') {
+    echo 'Aprovado! Link: ', $cobranca->idPaymentLink;
+} else {
+    echo 'Não aprovado: ', $cobranca->message; // ex.: cartão recusado
+}
+```
+
+**O que volta:**
+
+- `status`: `PAGO` quando aprovado. `PENDENTE` ou `PROCESSANDO` querem dizer que ainda está em
+  análise: confira depois pelo link.
+- `message`: o motivo, em texto amigável (por exemplo, a recusa do cartão).
+- `idPaymentLink`: o id do link criado para esta cobrança.
+
+<Warning>
+  Cartão recusado **não** gera exceção: o código segue normalmente e o resultado vem em `status` e
+  `message`. Confira sempre o `status` antes de liberar o pedido. No Sandbox, o cartão
+  `4761120000000148` (validade 12/34, CVV 111) aprova parcelado, o `4548812049400004`
+  (CVV 123) aprova à vista e o `4111111111111111` simula uma recusa. Veja
+  [Simular pagamento](/api-reference/simular-pagamento).
+</Warning>
+
+Mais detalhes no guia [Cartão de crédito](/guias/cobrancas/cartao-de-credito).
+
+### Gerar um Bolepix
+
+Emite um boleto que traz também um Pix QR Code no mesmo PDF (daí o nome Bolepix): o cliente
+escolhe se paga pelo código de barras ou pelo Pix.
+
+```php
+$bolepix = $parcelecart->charges()->createBoletoPix([
+    'customer' => ['name' => 'Maria Silva', 'email' => 'maria@exemplo.com', 'document' => '12345678909'],
+    'payment' => [
+        'valueLiquid' => 15075, // R$ 150,75 em centavos
+        'dueDate' => '2026-12-31', // vencimento (AAAA-MM-DD)
+        'orders' => [['orderIds' => ['PEDIDO-123']]],
+        'showPixOnPDF' => true, // coloca o Pix no PDF (é isso que faz dele um Bolepix)
+        'showDocument' => true, // gera o PDF do boleto
+        'showImagesBase64' => false, // true devolve também as imagens em base64
+    ],
+]);
+
+if (!empty($bolepix->errors)) {
+    echo 'Boleto não gerado: ', $bolepix->message, ' ', implode('; ', $bolepix->errors);
+} else {
+    echo $bolepix->paymentLink->chargeDocument->urlPdf ?? '', PHP_EOL; // PDF para enviar ao cliente
+    echo $bolepix->payment->boleto->bankLine ?? '', PHP_EOL; // linha digitável
+    echo $bolepix->payment->pix->emv ?? '', PHP_EOL; // Pix copia e cola
+}
+```
+
+**O que volta:**
+
+- `paymentLink->chargeDocument->urlPdf`: o PDF do boleto, para enviar ao cliente.
+- `payment->boleto->bankLine`: a linha digitável (os números que o cliente digita no app do banco).
+- `payment->pix->emv`: o código Pix copia e cola.
+- `paymentLink->paymentLinkId`: o id do link criado junto; consulte-o para saber se foi pago.
+
+<Warning>
+  Valor mínimo de **R$ 5,00** (`500` centavos). O vencimento (`dueDate`) pode ser ajustado para
+  até dois dias úteis antes da expiração do link, por causa do prazo de compensação dos bancos.
+</Warning>
+
+Mais detalhes no guia [Boleto e Bolepix](/guias/cobrancas/boleto-e-bolepix).
+
+### Associar pedidos a um link ou venda
+
+Liga os pedidos do seu sistema (número do pedido, nota fiscal, protocolo) a um link ou a uma venda
+que já existe. Use quando o pedido não foi informado na criação ou mudou depois.
+
+```php
+$parcelecart->orders()->upsert([
+    'idTypeAllocated' => 'c80115e5-1fcf-4370-a81c-c90530680c35', // id do link (ou da venda)
+    'typeAllocated' => 'PAYMENTS', // PAYMENTS = link de pagamento; SALES = venda
+    'orders' => [['orderIds' => ['PEDIDO-123', 'PEDIDO-124'], 'description' => 'Pedido entregue em duas partes']],
+]);
+
+// chegou aqui sem exceção: os pedidos foram gravados
+```
+
+**O que volta:**
+
+- Nada (`void`). Se a chamada não lançar exceção, os pedidos foram gravados.
+
+<Warning>
+  A lista enviada **substitui** a que já existia. Para acrescentar um pedido, envie todos de novo:
+  os antigos e o novo.
+</Warning>
+
+Mais detalhes no guia [Pedidos](/guias/pedidos).
+
+### Listar vendas
+
+Uma venda é um pagamento aprovado, feito por link ou na maquininha. Liste as vendas de um período
+para conciliar, isto é, conferir valores, bandeiras e parcelas com o que entrou na conta.
+
+```php
+$pagina = $parcelecart->sales()->list([
+    // obrigatórios: o período
+    'startDate' => '2026-09-01',
+    'endDate' => '2026-09-30',
+    'startTime' => '00:00:00',
+    'endTime' => '23:59:59',
+    // opcionais
+    'status' => 'CONFIRMADA', // só vendas confirmadas
+    'typeOfSale' => 'LINK', // só as feitas por link (POS = maquininha)
+    'page' => 1,
+    'limit' => 20,
+]);
+
+foreach ($pagina->edges ?? [] as $edge) {
+    $venda = $edge->node;
+    if ($venda !== null) {
+        echo $venda->id, ' ', $venda->dateOfSale, ' ', $venda->typeOfPayment, ' ', $venda->valueBrute, PHP_EOL;
+    }
+}
+```
+
+**O que volta:**
+
+- `edges`: a lista. Cada `node` traz `id`, `dateOfSale` (data da venda), `typeOfPayment` (ex.:
+  `PIX`, `Crédito Parcelado`), `brand` (bandeira) e `installment` (parcelas).
+- `valueBrute` e `valueLiquid`: o valor pago pelo cliente e o que fica para você depois das taxas,
+  em reais.
+- `pageInfo->hasNextPage`: `true` se há mais páginas.
+
+<Warning>
+  O período (`startDate`, `endDate`, `startTime` e `endTime`) é obrigatório. Se faltar algum, a
+  API recusa o pedido com `BadRequestException`.
+</Warning>
+
+Mais detalhes no guia [Vendas](/guias/vendas).
+
+### Consultar uma venda
+
+Traz todos os detalhes de uma venda: a taxa cobrada, o cartão (mascarado), os comprovantes e, no
+Pix, o identificador e2e.
+
+```php
+$venda = $parcelecart->sales()->get('fb8410ef-b4cb-44a2-9b9f-f02786a4d8c1'); // o id_sale da tentativa paga
+
+echo $venda->status, ' ', $venda->typeOfPayment, ' ', $venda->valueBrute, PHP_EOL;
+echo $venda->fee_tr, PHP_EOL; // taxa da transação
+echo $venda->clientReceipt, PHP_EOL; // comprovante da via do cliente
+echo $venda->endToEnd, PHP_EOL; // só no Pix
+```
+
+**O que volta:**
+
+- `status`: `CONFIRMADA` quando a venda está confirmada.
+- `fee_tr`: a taxa cobrada na transação.
+- `clientReceipt` e `merchantReceipt`: os comprovantes da via do cliente e da via da loja, em texto.
+- `endToEnd`: no Pix, o identificador e2e ("end-to-end"), o código único que o Banco Central dá a
+  cada Pix. Serve para rastrear o pagamento com o banco do cliente.
+
+<Tip>
+  Onde achar o id da venda: no `id_sale` de [Consultar um link](#consultar-um-link) ou no `node->id`
+  de [Listar vendas](#listar-vendas).
+</Tip>
+
+Mais detalhes no guia [Vendas](/guias/vendas).
+
+### Recebíveis do mês
+
+Recebível é o dinheiro que você tem a receber pelas vendas aprovadas, já sem as taxas. O relatório
+do mês mostra quanto cai na sua conta em cada dia.
+
+```php
+$dias = $parcelecart->receivables()->getMonthly(2026, 9); // setembro de 2026
+
+foreach ($dias as $dia) {
+    echo $dia->day, ' ', $dia->value, PHP_EOL; // ex.: Tue 9 01 2026 R$ 204,75
+}
+```
+
+**O que volta:**
+
+- Uma lista (array) com um item por dia: `day` (o dia) e `value` (quanto cai nesse dia).
+
+<Tip>
+  Os valores vêm como texto já formatado em reais (`"R$ 204,75"`), prontos para mostrar. Para fazer
+  contas, converta antes para número.
+</Tip>
+
+Mais detalhes no guia [Recebíveis](/guias/recebiveis).
+
+### Recebíveis do dia
+
+Detalha um dia: quanto entra de cartão, por bandeira (crédito e débito), e quanto entra de Pix.
+
+```php
+$dia = $parcelecart->receivables()->getDaily(2026, 9, 2); // 2 de setembro de 2026
+
+foreach ($dia->cardReceivables ?? [] as $cartao) {
+    echo $cartao->brand, ' crédito: ', $cartao->creditValue, ' débito: ', $cartao->debitValue, PHP_EOL;
+}
+echo 'Pix: ', $dia->pixReceivables, PHP_EOL;
+```
+
+**O que volta:**
+
+- `cardReceivables`: uma linha por bandeira (`brand`), com `creditValue` e `debitValue`.
+- `pixReceivables`: o total de Pix do dia.
+
+<Tip>
+  Ano, mês e dia aceitam número ou texto: `getDaily(2026, 9, 2)` e `getDaily('2026', '09', '02')`
+  consultam o mesmo dia. Os valores voltam como texto em reais (`"R$ 240,00"`).
+</Tip>
+
+Mais detalhes no guia [Recebíveis](/guias/recebiveis).
+
+### Simular taxas
+
+Calcula, antes de cobrar, quanto o cliente vai pagar em cada forma de pagamento: crédito de 1x até
+o máximo de parcelas, débito e Pix, já com as taxas.
+
+```php
+$simulacao = $parcelecart->simulator()->consultPaymentFees([
+    'value' => 15075, // R$ 150,75 em centavos
+    'typeOut' => 'PRICE', // resposta em reais (CENTS = em centavos)
+]);
+
+foreach ($simulacao->CREDIT_CARD ?? [] as $opcao) {
+    echo "{$opcao->installment}x de R$ {$opcao->installment_amount} (total R$ {$opcao->total_amount})", PHP_EOL;
+}
+echo 'Débito: R$ ', $simulacao->DEBIT->total_amount ?? '', PHP_EOL;
+echo 'Pix: R$ ', $simulacao->PIX->total_amount ?? '', PHP_EOL;
+```
+
+**O que volta:**
+
+- `CREDIT_CARD`: uma opção por número de parcelas, com `installment` (parcelas),
+  `installment_amount` (valor de cada parcela) e `total_amount` (total com taxas).
+- `DEBIT` e `PIX`: uma opção cada, com os mesmos campos.
+- `total_effective_cost`: o CET (Custo Efetivo Total) de cada opção, em percentual: o custo real,
+  somando juros e tarifas. Serve para comparar parcelamentos.
+
+<Tip>
+  Com `'typeOut' => 'PRICE'`, os valores voltam em reais, prontos para mostrar no checkout. O
+  `value` enviado continua em centavos.
+</Tip>
+
+Mais detalhes no guia [Simulador de taxas](/guias/simulador-de-taxas).
+
+## <Icon icon="triangle-exclamation" iconType="solid" /> Erros
+
+| Classe | Quando | `getStatus()` |
+|---|---|---|
+| `BadRequestException` | Dados recusados pela API | 400 |
+| `AuthenticationException` | Credenciais inválidas | 401 |
+| `NotFoundException` | Recurso não existe | 404 |
+| `ConnectionException` | Sem resposta: rede ou tempo esgotado | 0 |
+| `ParceleCartException` | Base de todas; qualquer outro status | o da resposta |
+
+```php
+use ParceleCart\Sdk\Exception\BadRequestException;
+use ParceleCart\Sdk\Exception\ParceleCartException;
+
+try {
+    $parcelecart->paymentLinks()->create($request);
+} catch (BadRequestException $e) {
+    echo 'Corrija os dados: ' . implode('; ', $e->getMessages());
+} catch (ParceleCartException $e) {
+    echo $e->getStatus() . ' ' . $e->getMessage();
+}
+```
+
+**Cartão recusado não é exceção:** o resultado volta em `status` e `message` da cobrança.
+
+## <Icon icon="arrow-right" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Guia completo no GitHub" icon="github" href="https://github.com/parcele-cart/sdk/tree/main/php">
+    Todas as opções, exemplos de cada recurso, tipos com PHPStan e o detalhe das exceções.
+  </Card>
+  <Card title="Cobranças" icon="receipt" href="/guias/cobrancas/visao-geral">
+    Entenda cada forma de cobrança antes de escolher a sua.
+  </Card>
+</CardGroup>

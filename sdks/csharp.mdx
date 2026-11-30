@@ -1,0 +1,754 @@
+---
+title: "C# e VB.NET"
+description: "SDK oficial para .NET: um pacote para .NET Framework 4.6.1+ e .NET 8+, com métodos assíncronos e síncronos."
+icon: "/images/sdks/csharp.svg"
+---
+
+<Card title="ParceleCart.Sdk" icon="/images/sdks/csharp.svg" horizontal>
+  C# e VB.NET · .NET Framework 4.6.1 ou mais novo e .NET 8 · assíncrono e síncrono · TLS 1.2 garantido
+</Card>
+
+## <Icon icon="clipboard-list" iconType="solid" /> Pré-requisitos
+
+- **.NET Framework 4.6.1 ou mais novo** (o ideal é o 4.8), ou **.NET 8 ou mais novo**.
+- Funciona em **C# e VB.NET**, inclusive em sistemas WinForms.
+- `clientId` e `clientSecret` gerados no [Portal de Vendas](https://portal.parcelecart.com.br/).
+- Uso **só no servidor** ou no sistema instalado na máquina do cliente, nunca em página web.
+
+## <Icon icon="download" iconType="solid" /> Instalação
+
+<CodeGroup>
+```bash .NET CLI
+dotnet add package ParceleCart.Sdk
+```
+
+```powershell Package Manager
+Install-Package ParceleCart.Sdk
+```
+
+```xml PackageReference
+<PackageReference Include="ParceleCart.Sdk" Version="0.1.0" />
+```
+</CodeGroup>
+
+A única dependência é o Newtonsoft.Json, que quase todo sistema .NET já tem.
+
+## <Icon icon="list-ol" iconType="solid" /> Primeiros passos
+
+<Steps>
+  <Step title="Guarde as credenciais em variáveis de ambiente">
+    Nunca no código.
+
+    ```powershell
+    setx PARCELECART_CLIENT_ID "seu-client-id"
+    setx PARCELECART_CLIENT_SECRET "seu-client-secret"
+    ```
+  </Step>
+  <Step title="Crie o cliente uma vez">
+    Reaproveite a mesma instância em todo o sistema. No ASP.NET Core, registre como singleton.
+
+    <CodeGroup>
+    ```csharp C#
+    using ParceleCart.Sdk;
+
+    var parcelecart = new ParceleCartClient(new ParceleCartOptions
+    {
+        ClientId = Environment.GetEnvironmentVariable("PARCELECART_CLIENT_ID"),
+        ClientSecret = Environment.GetEnvironmentVariable("PARCELECART_CLIENT_SECRET"),
+        Environment = ParceleCartEnvironment.Sandbox, // troque para Production quando for ao ar
+    });
+    ```
+
+    ```vb VB.NET
+    Imports ParceleCart.Sdk
+
+    Public ReadOnly ParceleCartApi As New ParceleCartClient(New ParceleCartOptions With {
+        .ClientId = Environment.GetEnvironmentVariable("PARCELECART_CLIENT_ID"),
+        .ClientSecret = Environment.GetEnvironmentVariable("PARCELECART_CLIENT_SECRET"),
+        .Environment = ParceleCartEnvironment.Sandbox
+    })
+    ```
+    </CodeGroup>
+  </Step>
+  <Step title="Crie o primeiro link de pagamento">
+    <CodeGroup>
+    ```csharp C#
+    var link = await parcelecart.PaymentLinks.CreateAsync(new PaymentLinkRequest
+    {
+        ValueLiquid = 15075, // R$ 150,75 em centavos
+        ExpirationDate = "2026-12-31",
+        Orders = new[] { new OrderInput { OrderIds = new[] { "PEDIDO-123" } } },
+    });
+
+    Console.WriteLine(link.PaymentUrl); // envie esta URL para o seu cliente pagar
+    ```
+
+    ```vb VB.NET
+    Dim link = ParceleCartApi.PaymentLinks.Create(New PaymentLinkRequest With {
+        .ValueLiquid = 15075, ' R$ 150,75 em centavos
+        .ExpirationDate = "2026-12-31",
+        .Orders = {New OrderInput With {.OrderIds = {"PEDIDO-123"}}}
+    })
+
+    Console.WriteLine(link.PaymentUrl) ' envie esta URL para o seu cliente pagar
+    ```
+    </CodeGroup>
+  </Step>
+</Steps>
+
+## <Icon icon="arrows-rotate" iconType="solid" /> Assíncrono ou síncrono?
+
+Todo método tem as duas versões.
+
+| Versão | Exemplo | Quando usar |
+|---|---|---|
+| Assíncrona | `await parcelecart.Sales.GetAsync(id)` | Código novo, ASP.NET, serviços |
+| Síncrona | `parcelecart.Sales.Get(id)` | Sistema legado, WinForms, VB.NET sem `Await` |
+
+A versão síncrona não trava a tela do WinForms e lança a mesma exceção da assíncrona.
+
+## <Icon icon="key" iconType="solid" /> Onde vai o token?
+
+Você **não passa o token** em nenhum método. Na primeira chamada, o cliente faz o login com o
+seu `ClientId` e `ClientSecret`, guarda o token em memória e o coloca no cabeçalho
+`Authorization: Bearer <token>` de todas as chamadas seguintes. Perto de vencer, ou se a API
+recusar o token, faz o login de novo sozinho.
+
+## <Icon icon="route" iconType="solid" /> Um fluxo completo
+
+O caminho mais comum, do começo ao fim: cobrar com um link e confirmar o pagamento.
+
+<Steps>
+  <Step title="Crie o link de pagamento">
+    Informe o valor em centavos, até quando o link vale e o código do pedido no seu sistema.
+
+    ```csharp
+    var link = await parcelecart.PaymentLinks.CreateAsync(new PaymentLinkRequest
+    {
+        ValueLiquid = 15075, // R$ 150,75 em centavos
+        ExpirationDate = "2026-12-31",
+        Orders = new[] { new OrderInput { OrderIds = new[] { "PEDIDO-123" } } },
+    });
+
+    var idDoLink = link.Id; // guarde no seu banco, junto com o pedido
+    ```
+  </Step>
+  <Step title="Envie a PaymentUrl ao cliente">
+    A `PaymentUrl` é a página onde o cliente paga. Mande por e-mail, WhatsApp, SMS ou mostre na
+    sua tela.
+
+    ```csharp
+    var mensagem = "Olá, Maria! Para pagar o pedido PEDIDO-123, acesse: " + link.PaymentUrl;
+    // envie a mensagem pelo canal que você já usa com o cliente
+    ```
+  </Step>
+  <Step title="Confira se o cliente pagou">
+    Consulte o link e olhe o `Status`. Ele começa em `Pendente` e vira `Pago` quando o pagamento
+    é aprovado.
+
+    ```csharp
+    // use o id guardado no passo 1
+    var detalhe = await parcelecart.PaymentLinks.GetAsync("c80115e5-1fcf-4370-a81c-c90530680c35");
+
+    if (detalhe.Status == PaymentLinkStatus.Pago)
+    {
+        // pago: libere o pedido
+    }
+    ```
+
+    Para não ficar consultando de tempos em tempos, use [webhooks](/guias/webhooks/visao-geral):
+    a ParceleCart avisa o seu sistema sempre que o status muda.
+  </Step>
+  <Step title="Baixe o comprovante">
+    Com o link pago, peça o comprovante para enviar ao cliente ou guardar no seu sistema.
+
+    ```csharp
+    var comprovante = await parcelecart.PaymentLinks.GetReceiptPdfAsync("c80115e5-1fcf-4370-a81c-c90530680c35");
+
+    Console.WriteLine(comprovante.UrlPdf); // endereço para baixar o PDF
+    ```
+  </Step>
+</Steps>
+
+## <Icon icon="cubes" iconType="solid" /> Exemplos por recurso
+
+| Recurso | Métodos (cada um com versão `Async`) |
+|---|---|
+| `PaymentLinks` | [`Create`](#criar-um-link-de-pagamento), [`List`](#listar-links), [`Get`](#consultar-um-link), [`GetReceiptPdf`](#baixar-o-comprovante), [`Cancel`](#cancelar-um-link) |
+| `Charges` | [`GeneratePixQrCode`](#gerar-um-pix-qr-code), [`PayWithCreditCard`](#cobrar-no-cartão-de-crédito), [`CreateBoletoPix`](#gerar-um-bolepix) |
+| `Orders` | [`Upsert`](#associar-pedidos-a-um-link-ou-venda) |
+| `Sales` | [`List`](#listar-vendas), [`Get`](#consultar-uma-venda) |
+| `Receivables` | [`GetDaily`](#recebíveis-do-dia), [`GetMonthly`](#recebíveis-do-mês) |
+| `Simulator` | [`ConsultPaymentFees`](#simular-taxas) |
+
+Os exemplos usam o `parcelecart` criado nos primeiros passos, `using ParceleCart.Sdk;` no topo do
+arquivo e a versão assíncrona. Para a síncrona, tire o `await` e o `Async` do nome:
+`parcelecart.PaymentLinks.Create(...)`. Os de VB.NET usam o `ParceleCartApi` dos primeiros passos.
+
+Onde aparece um id como `c80115e5-1fcf-4370-a81c-c90530680c35`, use o `Id` que a API devolveu
+quando você criou o link (ou a venda).
+
+### Criar um link de pagamento
+
+Use para cobrar alguém sem lidar com cartão ou Pix no seu sistema: você recebe um endereço, envia
+ao cliente e ele escolhe como pagar.
+
+<CodeGroup>
+```csharp C#
+var link = await parcelecart.PaymentLinks.CreateAsync(new PaymentLinkRequest
+{
+    ValueLiquid = 15075,           // R$ 150,75 em centavos
+    ExpirationDate = "2026-12-31", // último dia para pagar
+    Orders = new[]
+    {
+        new OrderInput
+        {
+            OrderIds = new[] { "PEDIDO-123" }, // o código do pedido no seu sistema
+            Description = "Compra na loja",
+        },
+    },
+    // opcional: quais meios de pagamento aparecem para o cliente
+    AvailableLinkMethods = new[] { LinkMethod.Card, LinkMethod.PixQrCode, LinkMethod.Boleto },
+    // opcional: a ParceleCart manda o link por e-mail ao cliente
+    Notifications = new EmailNotification
+    {
+        Email = new EmailNotificationEmail { To = new[] { "maria@exemplo.com" } },
+    },
+});
+
+Console.WriteLine(link.Id);         // guarde no seu banco
+Console.WriteLine(link.PaymentUrl); // envie ao cliente
+```
+
+```vb VB.NET
+Dim link = ParceleCartApi.PaymentLinks.Create(New PaymentLinkRequest With {
+    .ValueLiquid = 15075, ' R$ 150,75 em centavos
+    .ExpirationDate = "2026-12-31",
+    .Orders = {New OrderInput With {.OrderIds = {"PEDIDO-123"}, .Description = "Compra na loja"}},
+    .AvailableLinkMethods = {LinkMethod.Card, LinkMethod.PixQrCode, LinkMethod.Boleto},
+    .Notifications = New EmailNotification With {
+        .Email = New EmailNotificationEmail With {.To = {"maria@exemplo.com"}}
+    }
+})
+
+Console.WriteLine(link.Id)         ' guarde no seu banco
+Console.WriteLine(link.PaymentUrl) ' envie ao cliente
+```
+</CodeGroup>
+
+**O que volta:**
+
+- `Id`: o código do link. Guarde: é com ele que você consulta, cancela e baixa o comprovante.
+- `PaymentUrl`: a página onde o cliente paga.
+- `Status`: começa em `PaymentLinkStatus.Pendente`.
+- `ValueLiquid`: o valor **em reais** (`150.75`).
+
+<Warning>
+  Valores vão **em centavos**: R$ 150,75 é `15075`. Na resposta, o mesmo valor volta em reais.
+  Veja [Valores monetários](/guias/conceitos/valores-monetarios).
+</Warning>
+
+Saiba mais no guia [Link de pagamento](/guias/cobrancas/link-de-pagamento).
+
+### Consultar um link
+
+Use para saber em que pé está uma cobrança: se o cliente já pagou, se o link venceu ou se foi
+cancelado.
+
+<CodeGroup>
+```csharp C#
+var detalhe = await parcelecart.PaymentLinks.GetAsync("c80115e5-1fcf-4370-a81c-c90530680c35");
+
+if (detalhe.Status == PaymentLinkStatus.Pago)
+{
+    Console.WriteLine("Pago em " + detalhe.PaymentDate);
+}
+else
+{
+    Console.WriteLine("Ainda não pago: " + detalhe.Status);
+}
+```
+
+```vb VB.NET
+Dim detalhe = ParceleCartApi.PaymentLinks.Get("c80115e5-1fcf-4370-a81c-c90530680c35")
+
+If detalhe.Status = PaymentLinkStatus.Pago Then
+    Console.WriteLine("Pago em " & detalhe.PaymentDate)
+Else
+    Console.WriteLine("Ainda não pago: " & detalhe.Status.ToString())
+End If
+```
+</CodeGroup>
+
+**O que volta:**
+
+- `Status`: `Pendente`, `Processando`, `Pago`, `Expirado`, `Cancelado` ou `Estornada`.
+- `PaymentDate`: a data do pagamento (vazia enquanto não foi pago).
+- `Payments`: as tentativas de pagamento. Na que deu certo, `IdSale` traz o id da venda.
+- `Orders`: os pedidos ligados ao link.
+
+<Tip>
+  O que cada status quer dizer está em [Ciclo de status](/guias/conceitos/ciclo-de-status). Se o
+  id não existir, a chamada lança `NotFoundException`.
+</Tip>
+
+Saiba mais no guia [Consultar links](/guias/cobrancas/consultar-links).
+
+### Listar links
+
+Use para ver vários links de uma vez, por exemplo todos os criados num mês ou só os que já foram
+pagos.
+
+```csharp
+var pagina = await parcelecart.PaymentLinks.ListAsync(new ListPaymentLinksParams
+{
+    DateType = DateType.Creation, // filtrar pela data de criação
+    StartDate = "2026-09-01",
+    EndDate = "2026-09-30",
+    StartTime = "00:00:00",
+    EndTime = "23:59:59",
+    Status = PaymentLinkStatus.Pago, // opcional: só os pagos
+    Page = 1,
+    Limit = 20,
+});
+
+foreach (var item in pagina.Edges ?? Array.Empty<PaymentLinkListResponseEdge>())
+{
+    Console.WriteLine($"{item.Node?.Id} {item.Node?.Status} R$ {item.Node?.ValueLiquid}");
+}
+
+if (pagina.PageInfo?.HasNextPage == true)
+{
+    // tem mais links: peça a página 2
+}
+```
+
+**O que volta:**
+
+- `Edges`: a lista. Cada item traz o link em `Node`.
+- `PageInfo.HasNextPage`: `true` quando há mais páginas.
+- `PageInfo.TotalItems`: quantos links o filtro encontrou.
+
+<Warning>
+  O período é obrigatório: `DateType`, `StartDate`, `EndDate`, `StartTime` e `EndTime`. Sem
+  eles, a consulta é recusada.
+</Warning>
+
+Saiba mais no guia [Consultar links](/guias/cobrancas/consultar-links).
+
+### Cancelar um link
+
+Use quando a cobrança não vale mais (o pedido foi desfeito ou o valor mudou) e você quer impedir
+que o cliente pague.
+
+```csharp
+var resposta = await parcelecart.PaymentLinks.CancelAsync("c80115e5-1fcf-4370-a81c-c90530680c35");
+
+Console.WriteLine(resposta.Message); // "Link de pagamento cancelado com sucesso"
+```
+
+**O que volta:**
+
+- `Message`: a confirmação, em texto. O link passa para `Cancelado`.
+
+<Warning>
+  Só dá para cancelar o que ainda não foi pago. Cobrança já paga no cartão não é cancelada pela
+  API: fale com o [suporte](/suporte).
+</Warning>
+
+Saiba mais no guia [Cancelar cobrança](/guias/cobrancas/cancelar-cobranca).
+
+### Baixar o comprovante
+
+Use depois que o link foi pago, para mandar o comprovante ao cliente ou guardar no seu sistema.
+
+```csharp
+var comprovante = await parcelecart.PaymentLinks.GetReceiptPdfAsync("c80115e5-1fcf-4370-a81c-c90530680c35");
+
+Console.WriteLine(comprovante.UrlPdf); // endereço para baixar o PDF
+```
+
+**O que volta:**
+
+- `UrlPdf`: o endereço do PDF. É temporário: baixe logo e não guarde o endereço.
+- `Data`: o conteúdo do comprovante (título e linhas), se quiser montar na sua própria tela.
+
+<Tip>
+  Peça o comprovante só com o link `Pago`. Antes disso, a chamada lança `NotFoundException`.
+</Tip>
+
+Saiba mais no guia [Comprovante em PDF](/guias/cobrancas/comprovante-pdf).
+
+### Gerar um Pix QR Code
+
+Use para mostrar o Pix na sua própria tela (no caixa, no site ou no app), sem mandar o cliente
+para a página de pagamento. A ParceleCart cria um link junto, para você acompanhar o pagamento.
+
+```csharp
+var pix = await parcelecart.Charges.GeneratePixQrCodeAsync(new PixQrCodeRequest
+{
+    PaymentLink = new PixQrCodeRequestPaymentLink
+    {
+        ValueLiquid = 15075, // R$ 150,75 em centavos
+        ExpirationDate = "2026-12-31",
+        Orders = new[] { new OrderInput { OrderIds = new[] { "PEDIDO-123" } } },
+    },
+});
+
+var copiaECola = pix.PixQrCode?.Emv;        // texto para o cliente copiar
+var imagem = pix.PixQrCode?.Qrcode?.Base64; // imagem do QR Code
+var idDoLink = pix.IdPaymentLink;           // para consultar se pagou
+```
+
+**O que volta:**
+
+- `PixQrCode.Emv`: o código Pix "copia e cola".
+- `PixQrCode.Qrcode.Base64`: a imagem do QR Code, pronta para mostrar.
+- `IdPaymentLink`: o id do link criado junto. Use em [Consultar um link](#consultar-um-link).
+- `Status` e `Errors`: confira os dois. `Errors` pode trazer problemas mesmo sem exceção.
+
+<Tip>
+  Mostre também o código copia e cola, em texto. Quem paga pelo celular não consegue ler o QR
+  Code na própria tela.
+</Tip>
+
+Saiba mais no guia [Pix QR Code](/guias/cobrancas/pix-qr-code).
+
+### Cobrar no cartão de crédito
+
+Use quando o cliente digita os dados do cartão no seu próprio sistema. Uma chamada só cria o link e
+já faz a cobrança.
+
+<CodeGroup>
+```csharp C#
+var cobranca = await parcelecart.Charges.PayWithCreditCardAsync(new CreditCardChargeRequest
+{
+    Customer = new Customer
+    {
+        Name = "Maria Silva",
+        Email = "maria@exemplo.com",
+        Document = "12345678909", // CPF ou CNPJ, só números
+    },
+    // número de parcelas; o PaymentMethod já vem CreditCard
+    Payment = new CreditCardChargeRequestPayment { Installment = 3 },
+    CardInfo = new CardInfo
+    {
+        Number = "4761120000000148",
+        HolderName = "MARIA SILVA", // como está impresso no cartão
+        Month = 12,
+        Year = 2034,
+        Cvv = "111",
+    },
+    PaymentLink = new CreditCardChargeRequestPaymentLink
+    {
+        ValueBrute = 15075, // R$ 150,75 em centavos (aqui o campo é ValueBrute)
+        ExpirationDate = "2026-12-31",
+        Orders = new[] { new OrderInput { OrderIds = new[] { "PEDIDO-123" } } },
+    },
+});
+
+if (cobranca.Status == CreditCardChargeStatus.Pago)
+{
+    // aprovado: libere o pedido
+}
+else
+{
+    Console.WriteLine(cobranca.Message); // motivo, em texto para mostrar ao cliente
+}
+```
+
+```vb VB.NET
+Dim cobranca = ParceleCartApi.Charges.PayWithCreditCard(New CreditCardChargeRequest With {
+    .Customer = New Customer With {.Name = "Maria Silva", .Email = "maria@exemplo.com", .Document = "12345678909"},
+    .Payment = New CreditCardChargeRequestPayment With {.Installment = 3},
+    .CardInfo = New CardInfo With {.Number = "4761120000000148", .HolderName = "MARIA SILVA", .Month = 12, .Year = 2034, .Cvv = "111"},
+    .PaymentLink = New CreditCardChargeRequestPaymentLink With {
+        .ValueBrute = 15075, ' R$ 150,75 em centavos
+        .ExpirationDate = "2026-12-31",
+        .Orders = {New OrderInput With {.OrderIds = {"PEDIDO-123"}}}
+    }
+})
+
+If cobranca.Status = CreditCardChargeStatus.Pago Then
+    ' aprovado: libere o pedido
+Else
+    Console.WriteLine(cobranca.Message) ' motivo, em texto para mostrar ao cliente
+End If
+```
+</CodeGroup>
+
+**O que volta:**
+
+- `Status`: `Pago` quando aprovado. `Pendente` ou `Processando` enquanto está em análise.
+- `Message`: o resultado em texto amigável, bom para mostrar ao cliente.
+- `IdPaymentLink`: o id do link criado junto, para consultar depois.
+
+<Warning>
+  **Cartão recusado não é exceção.** A chamada volta normalmente e o resultado está em
+  `Status` e `Message`. Exceção só aparece quando a API não aceita o pedido, por exemplo com um
+  campo faltando. No Sandbox, `4761120000000148` aprova parcelado, `4548812049400004` (CVV
+  `123`) aprova à vista e `4111111111111111` simula uma recusa, que volta em `Status` e
+  `Message`, não como exceção ([Simular pagamento](/api-reference/simular-pagamento)).
+</Warning>
+
+Saiba mais no guia [Cartão de crédito](/guias/cobrancas/cartao-de-credito).
+
+### Gerar um Bolepix
+
+Use quando o cliente prefere boleto. O Bolepix é um boleto com um Pix no mesmo PDF: o cliente
+escolhe como pagar.
+
+```csharp
+var bolepix = await parcelecart.Charges.CreateBoletoPixAsync(new BoletoPixRequest
+{
+    Customer = new Customer { Name = "Maria Silva", Email = "maria@exemplo.com", Document = "12345678909" },
+    Payment = new BoletoPixRequestPayment
+    {
+        ValueLiquid = 15075,      // R$ 150,75 em centavos
+        DueDate = "2026-12-31",   // vencimento
+        Orders = new[] { new OrderInput { OrderIds = new[] { "PEDIDO-123" } } },
+        ShowPixOnPDF = true,      // põe o Pix no PDF: é isso que faz o Bolepix
+        ShowDocument = true,      // gera o PDF do boleto
+        ShowImagesBase64 = false, // não precisa das imagens em base64
+    },
+});
+
+var pdf = bolepix.PaymentLink?.ChargeDocument?.UrlPdf; // PDF para enviar ao cliente
+var linhaDigitavel = bolepix.Payment?.Boleto?.BankLine;
+var pixCopiaECola = bolepix.Payment?.Pix?.Emv;
+```
+
+**O que volta:**
+
+- `PaymentLink.ChargeDocument.UrlPdf`: o PDF do boleto.
+- `Payment.Boleto.BankLine`: a linha digitável, para pagar pelo app do banco.
+- `Payment.Pix.Emv`: o Pix copia e cola.
+- `PaymentLink.PaymentLinkId`: o id do link criado junto, para consultar depois.
+
+<Warning>
+  O valor mínimo do boleto é **R$ 5,00** (`500`). O vencimento pode ser ajustado para até dois
+  dias úteis antes da data de expiração do link.
+</Warning>
+
+Saiba mais no guia [Boleto e Bolepix](/guias/cobrancas/boleto-e-bolepix).
+
+### Associar pedidos a um link ou venda
+
+Use para ligar uma cobrança aos códigos do seu sistema (pedido, protocolo, nota) depois que ela
+já existe, ou para corrigir esses códigos.
+
+```csharp
+await parcelecart.Orders.UpsertAsync(new OrderUpsertRequest
+{
+    IdTypeAllocated = "c80115e5-1fcf-4370-a81c-c90530680c35", // id do link (ou da venda)
+    TypeAllocated = TypeAllocated.Payments,                   // Payments = link; Sales = venda
+    Orders = new[]
+    {
+        new OrderInput { OrderIds = new[] { "PEDIDO-123", "PEDIDO-124" }, Description = "Compra na loja" },
+    },
+});
+```
+
+**O que volta:** nada. Se não houve exceção, os pedidos foram gravados.
+
+<Warning>
+  A lista enviada **substitui** os pedidos que já existiam. Mande sempre a lista completa.
+</Warning>
+
+Saiba mais no guia [Pedidos](/guias/pedidos).
+
+### Listar vendas
+
+Use para conferir o que foi vendido num período, por exemplo para fechar o caixa ou conferir com
+o extrato. Cada pagamento aprovado vira uma venda.
+
+```csharp
+var vendas = await parcelecart.Sales.ListAsync(new ListSalesParams
+{
+    StartDate = "2026-09-01",
+    EndDate = "2026-09-30",
+    StartTime = "00:00:00",
+    EndTime = "23:59:59",
+    Status = SaleStatus.Confirmada, // opcional: só as confirmadas
+    Page = 1,
+    Limit = 20,
+});
+
+foreach (var item in vendas.Edges ?? Array.Empty<SaleListResponseEdge>())
+{
+    Console.WriteLine($"{item.Node?.Id} {item.Node?.DateOfSale} R$ {item.Node?.ValueBrute}");
+}
+```
+
+**O que volta:**
+
+- `Edges`: a lista. Cada item traz a venda em `Node`.
+- `Node.ValueBrute` e `Node.ValueLiquid`: o valor cobrado e o valor líquido, **em reais**.
+- `Node.Status`: `Pendente`, `Confirmada`, `Desfeita`, `Negada` ou `Estornada`.
+- `PageInfo.HasNextPage`: `true` quando há mais páginas.
+
+<Warning>
+  O período é obrigatório: `StartDate`, `EndDate`, `StartTime` e `EndTime`. Sem eles, a
+  consulta é recusada.
+</Warning>
+
+Saiba mais no guia [Vendas](/guias/vendas).
+
+### Consultar uma venda
+
+Use para ver tudo sobre uma venda: valores, taxa, bandeira, parcelas e os comprovantes.
+
+```csharp
+var venda = await parcelecart.Sales.GetAsync("fb8410ef-b4cb-44a2-9b9f-f02786a4d8c1");
+
+Console.WriteLine(venda.Status);        // Confirmada, Estornada…
+Console.WriteLine(venda.ValueBrute);    // valor cobrado, em reais
+Console.WriteLine(venda.FeeTr);         // taxa da transação
+Console.WriteLine(venda.ClientReceipt); // comprovante da via do cliente
+```
+
+**O que volta:**
+
+- `ValueBrute` e `ValueLiquid`: o valor cobrado e o valor líquido, em reais.
+- `FeeTr`: a taxa da transação (`fee_tr` na API).
+- `Brand`, `Installment` e `CardNumber`: bandeira, parcelas e cartão (mascarado).
+- `ClientReceipt` e `MerchantReceipt`: o comprovante, via do cliente e via da loja.
+
+<Tip>
+  O id da venda aparece na [listagem de vendas](#listar-vendas) e também no link pago: em
+  `Payments`, campo `IdSale`.
+</Tip>
+
+Saiba mais no guia [Vendas](/guias/vendas).
+
+### Recebíveis do mês
+
+Use para saber quanto dinheiro vai cair na sua conta em cada dia de um mês.
+
+```csharp
+var dias = await parcelecart.Receivables.GetMonthlyAsync(2026, 9); // setembro de 2026
+
+foreach (var dia in dias)
+{
+    Console.WriteLine($"{dia.Day}: {dia.Value}");
+}
+```
+
+**O que volta:** uma lista com um item por dia.
+
+- `Day`: o dia.
+- `Value`: quanto você recebe nesse dia, já em texto (`"R$ 136,50"`).
+
+<Tip>
+  Os valores dos recebíveis vêm **em texto, já formatados em reais**, prontos para mostrar. Não
+  são números: para fazer contas, use as [vendas](#listar-vendas).
+</Tip>
+
+Saiba mais no guia [Recebíveis](/guias/recebiveis).
+
+### Recebíveis do dia
+
+Use para ver, num dia específico, quanto vai cair de cartão (por bandeira) e de Pix.
+
+```csharp
+var dia = await parcelecart.Receivables.GetDailyAsync(2026, 9, 2); // 2 de setembro de 2026
+
+foreach (var cartao in dia.CardReceivables ?? Array.Empty<ReceivableDailyCardReceivable>())
+{
+    Console.WriteLine($"{cartao.Brand}: crédito {cartao.CreditValue}, débito {cartao.DebitValue}");
+}
+Console.WriteLine("Pix: " + dia.PixReceivables);
+```
+
+**O que volta:**
+
+- `CardReceivables`: uma linha por bandeira, com `Brand`, `CreditValue` e `DebitValue`.
+- `PixReceivables`: o total de Pix do dia.
+
+<Tip>
+  Mês e dia podem ir como número (`9`) ou como texto (`"09"`): o SDK completa o zero.
+</Tip>
+
+Saiba mais no guia [Recebíveis](/guias/recebiveis).
+
+### Simular taxas
+
+Use antes de cobrar, para mostrar ao cliente quanto fica cada opção (à vista, parcelado, débito ou
+Pix) já com as taxas.
+
+```csharp
+var simulacao = await parcelecart.Simulator.ConsultPaymentFeesAsync(new FeeSimulationRequest
+{
+    Value = 15075,           // R$ 150,75 em centavos
+    TypeOut = TypeOut.Price, // resposta em reais (TypeOut.Cents = em centavos)
+});
+
+foreach (var opcao in simulacao.CreditCard ?? Array.Empty<FeeSimulationCondition>())
+{
+    Console.WriteLine($"{opcao.Installment}x de R$ {opcao.InstallmentAmount} (total R$ {opcao.TotalAmount})");
+}
+Console.WriteLine($"Pix: R$ {simulacao.Pix?.TotalAmount}");
+```
+
+**O que volta:**
+
+- `CreditCard`: uma opção por número de parcelas, de 1x até o máximo permitido.
+- `Debit` e `Pix`: uma opção cada.
+- Em cada opção: `InstallmentAmount` (valor da parcela), `TotalAmount` (total com taxas) e
+  `TotalEffectiveCost` (Custo Efetivo Total, em %).
+
+<Tip>
+  Com `TypeOut.Price` os valores voltam em reais; com `TypeOut.Cents`, em centavos. Sem
+  `TypeOut`, o SDK lança `ArgumentException` antes de chamar a API.
+</Tip>
+
+Saiba mais no guia [Simulador de taxas](/guias/simulador-de-taxas).
+
+## <Icon icon="triangle-exclamation" iconType="solid" /> Erros
+
+| Classe | Quando | `Status` |
+|---|---|---|
+| `BadRequestException` | Dados recusados pela API | 400 |
+| `AuthenticationException` | Credenciais inválidas | 401 |
+| `NotFoundException` | Recurso não existe | 404 |
+| `ConnectionException` | Sem resposta: rede, tempo esgotado ou TLS | 0 |
+| `ParceleCartException` | Base de todas; qualquer outro status | o da resposta |
+
+```csharp
+try
+{
+    await parcelecart.PaymentLinks.CreateAsync(request);
+}
+catch (BadRequestException e)
+{
+    Console.WriteLine("Corrija os dados: " + string.Join("; ", e.Messages));
+}
+catch (ParceleCartException e)
+{
+    Console.WriteLine($"{e.Status} {e.Message}");
+}
+```
+
+**Cartão recusado não é exceção:** o resultado volta em `Status` e `Message` da cobrança.
+
+## <Icon icon="plug-circle-xmark" iconType="solid" /> Não conecta?
+
+A API só aceita **TLS 1.2 ou mais novo**. No .NET Framework, o SDK já liga o TLS 1.2 ao criar o
+cliente. Se ainda assim aparecer *"Could not create SSL/TLS secure channel"*, confira com o TI:
+
+1. **.NET Framework 4.6.2 ou mais novo** instalado na máquina (o ideal é o 4.8).
+2. **Windows atualizado.** Windows 7 e Server 2008 R2 precisam das atualizações que ligam o
+   TLS 1.2; Windows XP e Server 2003 não têm TLS 1.2.
+3. **Certificados raiz atualizados** no Windows.
+4. **Proxy da empresa**: passe um `HttpClientHandler` com o proxy na opção `HttpMessageHandler`.
+
+## <Icon icon="arrow-right" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Guia completo no GitHub" icon="github" href="https://github.com/parcele-cart/sdk/tree/main/csharp">
+    Todas as opções, exemplos de cada recurso, modelos e o passo a passo do TLS.
+  </Card>
+  <Card title="Cobranças" icon="receipt" href="/guias/cobrancas/visao-geral">
+    Entenda cada forma de cobrança antes de escolher a sua.
+  </Card>
+</CardGroup>

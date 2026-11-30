@@ -1,0 +1,626 @@
+---
+title: "Java"
+description: "SDK oficial para Java 11 ou mais novo: login automático, modelos tipados e exceções com classe própria."
+icon: "/images/sdks/java.svg"
+---
+
+<Card title="br.com.parcelecart:parcelecart-sdk" icon="/images/sdks/java.svg" horizontal>
+  Java 11 ou mais novo · Maven e Gradle · seguro para várias threads
+</Card>
+
+## <Icon icon="clipboard-list" iconType="solid" /> Pré-requisitos
+
+- Java **11 ou mais novo**.
+- `clientId` e `clientSecret` gerados no [Portal de Vendas](https://portal.parcelecart.com.br/).
+- Uso **só no servidor**.
+
+## <Icon icon="download" iconType="solid" /> Instalação
+
+<CodeGroup>
+```xml Maven
+<dependency>
+  <groupId>br.com.parcelecart</groupId>
+  <artifactId>parcelecart-sdk</artifactId>
+  <version>0.1.0</version>
+</dependency>
+```
+
+```kotlin Gradle (Kotlin)
+dependencies {
+    implementation("br.com.parcelecart:parcelecart-sdk:0.1.0")
+}
+```
+
+```groovy Gradle (Groovy)
+dependencies {
+    implementation 'br.com.parcelecart:parcelecart-sdk:0.1.0'
+}
+```
+</CodeGroup>
+
+A única dependência é o Jackson, que vem junto.
+
+## <Icon icon="list-ol" iconType="solid" /> Primeiros passos
+
+<Steps>
+  <Step title="Guarde as credenciais em variáveis de ambiente">
+    Nunca no código.
+
+    ```bash
+    PARCELECART_CLIENT_ID=seu-client-id
+    PARCELECART_CLIENT_SECRET=seu-client-secret
+    ```
+  </Step>
+  <Step title="Crie o cliente uma vez">
+    O cliente é seguro para várias threads. Com Spring, registre como um `@Bean` único.
+
+    ```java
+    ParceleCart parcelecart = ParceleCart.builder()
+            .clientId(System.getenv("PARCELECART_CLIENT_ID"))
+            .clientSecret(System.getenv("PARCELECART_CLIENT_SECRET"))
+            .environment(Environment.SANDBOX) // troque para PRODUCTION quando for ao ar
+            .build();
+    ```
+  </Step>
+  <Step title="Crie o primeiro link de pagamento">
+    ```java
+    PaymentLink link = parcelecart.paymentLinks().create(new PaymentLinkRequest()
+            .valueLiquid(new BigDecimal("15075")) // R$ 150,75 em centavos
+            .expirationDate("2026-12-31")
+            .orders(List.of(new OrderInput().orderIds(List.of("PEDIDO-123")))));
+
+    System.out.println(link.getPaymentUrl()); // envie esta URL para o seu cliente pagar
+    ```
+  </Step>
+</Steps>
+
+## <Icon icon="key" iconType="solid" /> Onde vai o token?
+
+Você **não passa o token** em nenhum método. Na primeira chamada, o cliente faz o login com o
+seu `clientId` e `clientSecret`, guarda o token em memória e o coloca no cabeçalho
+`Authorization: Bearer <token>` de todas as chamadas seguintes. Perto de vencer, ou se a API
+recusar o token, faz o login de novo sozinho. Várias threads ao mesmo tempo compartilham um
+único login.
+
+## <Icon icon="route" iconType="solid" /> Um fluxo completo
+
+O caminho mais comum, do começo ao fim: cobrar com um link e confirmar o pagamento.
+
+<Steps>
+  <Step title="Crie o link de pagamento">
+    Informe o valor em centavos, até quando o link vale e o código do pedido no seu sistema.
+
+    ```java
+    PaymentLink link = parcelecart.paymentLinks().create(new PaymentLinkRequest()
+            .valueLiquid(new BigDecimal("15075")) // R$ 150,75 em centavos
+            .expirationDate("2026-12-31")
+            .orders(List.of(new OrderInput().orderIds(List.of("PEDIDO-123")))));
+
+    String idDoLink = link.getId(); // guarde no seu banco, junto com o pedido
+    ```
+  </Step>
+  <Step title="Envie a paymentUrl ao cliente">
+    A `paymentUrl` é a página onde o cliente paga. Mande por e-mail, WhatsApp, SMS ou mostre na
+    sua tela.
+
+    ```java
+    String mensagem = "Olá, Maria! Para pagar o pedido PEDIDO-123, acesse: " + link.getPaymentUrl();
+    // envie a mensagem pelo canal que você já usa com o cliente
+    ```
+  </Step>
+  <Step title="Confira se o cliente pagou">
+    Consulte o link e olhe o `status`. Ele começa em `PENDENTE` e vira `PAGO` quando o pagamento
+    é aprovado.
+
+    ```java
+    // use o id guardado no passo 1
+    PaymentLinkDetail detalhe = parcelecart.paymentLinks().get("c80115e5-1fcf-4370-a81c-c90530680c35");
+
+    if (detalhe.getStatus() == PaymentLinkStatus.PAGO) {
+        // pago: libere o pedido
+    }
+    ```
+
+    Para não ficar consultando de tempos em tempos, use [webhooks](/guias/webhooks/visao-geral):
+    a ParceleCart avisa o seu sistema sempre que o status muda.
+  </Step>
+  <Step title="Baixe o comprovante">
+    Com o link pago, peça o comprovante para enviar ao cliente ou guardar no seu sistema.
+
+    ```java
+    ReceiptPdf comprovante = parcelecart.paymentLinks().getReceiptPdf("c80115e5-1fcf-4370-a81c-c90530680c35");
+
+    System.out.println(comprovante.getUrlPdf()); // endereço para baixar o PDF
+    ```
+  </Step>
+</Steps>
+
+## <Icon icon="cubes" iconType="solid" /> Exemplos por recurso
+
+| Recurso | Métodos |
+|---|---|
+| `paymentLinks()` | [`create`](#criar-um-link-de-pagamento), [`list`](#listar-links), [`get`](#consultar-um-link), [`getReceiptPdf`](#baixar-o-comprovante), [`cancel`](#cancelar-um-link) |
+| `charges()` | [`generatePixQrCode`](#gerar-um-pix-qr-code), [`payWithCreditCard`](#cobrar-no-cartão-de-crédito), [`createBoletoPix`](#gerar-um-bolepix) |
+| `orders()` | [`upsert`](#associar-pedidos-a-um-link-ou-venda) |
+| `sales()` | [`list`](#listar-vendas), [`get`](#consultar-uma-venda) |
+| `receivables()` | [`getDaily`](#recebíveis-do-dia), [`getMonthly`](#recebíveis-do-mês) |
+| `simulator()` | [`consultPaymentFees`](#simular-taxas) |
+
+Os exemplos usam o `parcelecart` criado nos primeiros passos e estes imports:
+
+```java
+import br.com.parcelecart.sdk.*;
+import br.com.parcelecart.sdk.model.*;
+import java.math.BigDecimal;
+import java.util.List;
+```
+
+Onde aparece um id como `c80115e5-1fcf-4370-a81c-c90530680c35`, use o `id` que a API devolveu
+quando você criou o link (ou a venda).
+
+### Criar um link de pagamento
+
+Use para cobrar alguém sem lidar com cartão ou Pix no seu sistema: você recebe um endereço, envia
+ao cliente e ele escolhe como pagar.
+
+```java
+PaymentLink link = parcelecart.paymentLinks().create(new PaymentLinkRequest()
+        .valueLiquid(new BigDecimal("15075")) // R$ 150,75 em centavos
+        .expirationDate("2026-12-31")          // último dia para pagar
+        .orders(List.of(new OrderInput()
+                .orderIds(List.of("PEDIDO-123")) // o código do pedido no seu sistema
+                .description("Compra na loja")))
+        // opcional: quais meios de pagamento aparecem para o cliente
+        .availableLinkMethods(List.of(LinkMethod.CARD, LinkMethod.PIX_QR_CODE, LinkMethod.BOLETO))
+        // opcional: a ParceleCart manda o link por e-mail ao cliente
+        .notifications(new EmailNotification()
+                .email(new EmailNotificationEmail().to(List.of("maria@exemplo.com")))));
+
+System.out.println(link.getId());         // guarde no seu banco
+System.out.println(link.getPaymentUrl()); // envie ao cliente
+```
+
+**O que volta:**
+
+- `getId()`: o código do link. Guarde: é com ele que você consulta, cancela e baixa o comprovante.
+- `getPaymentUrl()`: a página onde o cliente paga.
+- `getStatus()`: começa em `PENDENTE`.
+- `getValueLiquid()`: o valor **em reais** (`150.75`).
+
+<Warning>
+  Valores vão **em centavos**: R$ 150,75 é `15075`. Na resposta, o mesmo valor volta em reais.
+  Veja [Valores monetários](/guias/conceitos/valores-monetarios).
+</Warning>
+
+Saiba mais no guia [Link de pagamento](/guias/cobrancas/link-de-pagamento).
+
+### Consultar um link
+
+Use para saber em que pé está uma cobrança: se o cliente já pagou, se o link venceu ou se foi
+cancelado.
+
+```java
+PaymentLinkDetail detalhe = parcelecart.paymentLinks().get("c80115e5-1fcf-4370-a81c-c90530680c35");
+
+if (detalhe.getStatus() == PaymentLinkStatus.PAGO) {
+    System.out.println("Pago em " + detalhe.getPaymentDate());
+} else {
+    System.out.println("Ainda não pago: " + detalhe.getStatus());
+}
+```
+
+**O que volta:**
+
+- `getStatus()`: `PENDENTE`, `PROCESSANDO`, `PAGO`, `EXPIRADO`, `CANCELADO` ou `ESTORNADA`.
+- `getPaymentDate()`: a data do pagamento (vazia enquanto não foi pago).
+- `getPayments()`: as tentativas de pagamento. Na que deu certo, `getId_sale()` traz o id da venda.
+- `getOrders()`: os pedidos ligados ao link.
+
+<Tip>
+  O que cada status quer dizer está em [Ciclo de status](/guias/conceitos/ciclo-de-status). Se o
+  id não existir, a chamada lança `NotFoundException`.
+</Tip>
+
+Saiba mais no guia [Consultar links](/guias/cobrancas/consultar-links).
+
+### Listar links
+
+Use para ver vários links de uma vez, por exemplo todos os criados num mês ou só os que já foram
+pagos.
+
+```java
+PaymentLinkListResponse pagina = parcelecart.paymentLinks().list(PaymentLinkListParams.builder()
+        .dateType(DateType.CREATION) // filtrar pela data de criação
+        .startDate("2026-09-01")
+        .endDate("2026-09-30")
+        .startTime("00:00:00")
+        .endTime("23:59:59")
+        .status(PaymentLinkStatus.PAGO) // opcional: só os pagos
+        .page(1)
+        .limit(20)
+        .build());
+
+for (PaymentLinkListResponseEdge item : pagina.getEdges()) {
+    PaymentLinkListNode link = item.getNode();
+    System.out.println(link.getId() + " " + link.getStatus() + " R$ " + link.getValueLiquid());
+}
+
+if (Boolean.TRUE.equals(pagina.getPageInfo().getHasNextPage())) {
+    // tem mais links: peça a página 2
+}
+```
+
+**O que volta:**
+
+- `getEdges()`: a lista. Cada item traz o link em `getNode()`.
+- `getPageInfo().getHasNextPage()`: `true` quando há mais páginas.
+- `getPageInfo().getTotalItems()`: quantos links o filtro encontrou.
+
+<Warning>
+  O período é obrigatório: `dateType`, `startDate`, `endDate`, `startTime` e `endTime`. Sem
+  eles, a consulta é recusada.
+</Warning>
+
+Saiba mais no guia [Consultar links](/guias/cobrancas/consultar-links).
+
+### Cancelar um link
+
+Use quando a cobrança não vale mais (o pedido foi desfeito ou o valor mudou) e você quer impedir
+que o cliente pague.
+
+```java
+MessageResponse resposta = parcelecart.paymentLinks().cancel("c80115e5-1fcf-4370-a81c-c90530680c35");
+
+System.out.println(resposta.getMessage()); // "Link de pagamento cancelado com sucesso"
+```
+
+**O que volta:**
+
+- `getMessage()`: a confirmação, em texto. O link passa para `CANCELADO`.
+
+<Warning>
+  Só dá para cancelar o que ainda não foi pago. Cobrança já paga no cartão não é cancelada pela
+  API: fale com o [suporte](/suporte).
+</Warning>
+
+Saiba mais no guia [Cancelar cobrança](/guias/cobrancas/cancelar-cobranca).
+
+### Baixar o comprovante
+
+Use depois que o link foi pago, para mandar o comprovante ao cliente ou guardar no seu sistema.
+
+```java
+ReceiptPdf comprovante = parcelecart.paymentLinks().getReceiptPdf("c80115e5-1fcf-4370-a81c-c90530680c35");
+
+System.out.println(comprovante.getUrlPdf()); // endereço para baixar o PDF
+```
+
+**O que volta:**
+
+- `getUrlPdf()`: o endereço do PDF. É temporário: baixe logo e não guarde o endereço.
+- `getData()`: o conteúdo do comprovante (título e linhas), se quiser montar na sua própria tela.
+
+<Tip>
+  Peça o comprovante só com o link `PAGO`. Antes disso, a chamada lança `NotFoundException`.
+</Tip>
+
+Saiba mais no guia [Comprovante em PDF](/guias/cobrancas/comprovante-pdf).
+
+### Gerar um Pix QR Code
+
+Use para mostrar o Pix na sua própria tela (no caixa, no site ou no app), sem mandar o cliente
+para a página de pagamento. A ParceleCart cria um link junto, para você acompanhar o pagamento.
+
+```java
+PixQrCodeResult pix = parcelecart.charges().generatePixQrCode(new PixQrCodeRequest()
+        .paymentLink(new PixQrCodeRequestPaymentLink()
+                .valueLiquid(15075) // R$ 150,75 em centavos
+                .expirationDate("2026-12-31")
+                .orders(List.of(new OrderInput().orderIds(List.of("PEDIDO-123"))))));
+
+String copiaECola = pix.getPixQrCode().getEmv();               // texto para o cliente copiar
+String imagem = pix.getPixQrCode().getQrcode().getBase64();    // imagem do QR Code
+String idDoLink = pix.getIdPaymentLink();                      // para consultar se pagou
+```
+
+**O que volta:**
+
+- `getPixQrCode().getEmv()`: o código Pix "copia e cola".
+- `getPixQrCode().getQrcode().getBase64()`: a imagem do QR Code, pronta para mostrar.
+- `getIdPaymentLink()`: o id do link criado junto. Use em [Consultar um link](#consultar-um-link).
+- `getStatus()` e `getErrors()`: confira os dois. `getErrors()` pode trazer problemas mesmo sem
+  exceção.
+
+<Tip>
+  Mostre também o código copia e cola, em texto. Quem paga pelo celular não consegue ler o QR
+  Code na própria tela.
+</Tip>
+
+Saiba mais no guia [Pix QR Code](/guias/cobrancas/pix-qr-code).
+
+### Cobrar no cartão de crédito
+
+Use quando o cliente digita os dados do cartão no seu próprio sistema. Uma chamada só cria o link e
+já faz a cobrança.
+
+```java
+CreditCardChargeResult cobranca = parcelecart.charges().payWithCreditCard(new CreditCardChargeRequest()
+        .customer(new Customer()
+                .name("Maria Silva")
+                .email("maria@exemplo.com")
+                .document("12345678909")) // CPF ou CNPJ, só números
+        .payment(new CreditCardChargeRequestPayment()
+                .paymentMethod(CreditCardChargeRequestPayment.PaymentMethod.CREDIT_CARD)
+                .installment(3)) // número de parcelas
+        .cardInfo(new CardInfo()
+                .number("4761120000000148")
+                .holderName("MARIA SILVA") // como está impresso no cartão
+                .month(12)
+                .year(2034)
+                .cvv("111"))
+        .paymentLink(new CreditCardChargeRequestPaymentLink()
+                .valueBrute(15075) // R$ 150,75 em centavos (aqui o campo é valueBrute)
+                .expirationDate("2026-12-31")
+                .orders(List.of(new OrderInput().orderIds(List.of("PEDIDO-123"))))));
+
+if (cobranca.getStatus() == CreditCardChargeResult.Status.PAGO) {
+    // aprovado: libere o pedido
+} else {
+    System.out.println(cobranca.getMessage()); // motivo, em texto para mostrar ao cliente
+}
+```
+
+**O que volta:**
+
+- `getStatus()`: `PAGO` quando aprovado. `PENDENTE` ou `PROCESSANDO` enquanto está em análise.
+- `getMessage()`: o resultado em texto amigável, bom para mostrar ao cliente.
+- `getIdPaymentLink()`: o id do link criado junto, para consultar depois.
+
+<Warning>
+  **Cartão recusado não é exceção.** A chamada volta normalmente e o resultado está em
+  `getStatus()` e `getMessage()`. Exceção só aparece quando a API não aceita o pedido, por exemplo com um
+  campo faltando. No Sandbox, `4761120000000148` aprova parcelado, `4548812049400004` (CVV
+  `123`) aprova à vista e `4111111111111111` simula uma recusa, que volta em `getStatus()` e
+  `getMessage()`, não como exceção ([Simular pagamento](/api-reference/simular-pagamento)).
+</Warning>
+
+Saiba mais no guia [Cartão de crédito](/guias/cobrancas/cartao-de-credito).
+
+### Gerar um Bolepix
+
+Use quando o cliente prefere boleto. O Bolepix é um boleto com um Pix no mesmo PDF: o cliente
+escolhe como pagar.
+
+```java
+BolepixResult bolepix = parcelecart.charges().createBoletoPix(new BoletoPixRequest()
+        .customer(new Customer()
+                .name("Maria Silva")
+                .email("maria@exemplo.com")
+                .document("12345678909"))
+        .payment(new BoletoPixRequestPayment()
+                .valueLiquid(15075)    // R$ 150,75 em centavos
+                .dueDate("2026-12-31") // vencimento
+                .orders(List.of(new OrderInput().orderIds(List.of("PEDIDO-123"))))
+                .showPixOnPDF(true)        // põe o Pix no PDF: é isso que faz o Bolepix
+                .showDocument(true)        // gera o PDF do boleto
+                .showImagesBase64(false))); // não precisa das imagens em base64
+
+String pdf = bolepix.getPaymentLink().getChargeDocument().getUrlPdf(); // PDF para enviar ao cliente
+String linhaDigitavel = bolepix.getPayment().getBoleto().getBankLine();
+String pixCopiaECola = bolepix.getPayment().getPix().getEmv();
+```
+
+**O que volta:**
+
+- `getPaymentLink().getChargeDocument().getUrlPdf()`: o PDF do boleto.
+- `getPayment().getBoleto().getBankLine()`: a linha digitável, para pagar pelo app do banco.
+- `getPayment().getPix().getEmv()`: o Pix copia e cola.
+- `getPaymentLink().getPaymentLinkId()`: o id do link criado junto, para consultar depois.
+
+<Warning>
+  O valor mínimo do boleto é **R$ 5,00** (`500`). O vencimento pode ser ajustado para até dois
+  dias úteis antes da data de expiração do link.
+</Warning>
+
+Saiba mais no guia [Boleto e Bolepix](/guias/cobrancas/boleto-e-bolepix).
+
+### Associar pedidos a um link ou venda
+
+Use para ligar uma cobrança aos códigos do seu sistema (pedido, protocolo, nota) depois que ela
+já existe, ou para corrigir esses códigos.
+
+```java
+parcelecart.orders().upsert(new OrderUpsertRequest()
+        .idTypeAllocated("c80115e5-1fcf-4370-a81c-c90530680c35") // id do link (ou da venda)
+        .typeAllocated(TypeAllocated.PAYMENTS)                    // PAYMENTS = link; SALES = venda
+        .orders(List.of(new OrderInput()
+                .orderIds(List.of("PEDIDO-123", "PEDIDO-124"))
+                .description("Compra na loja"))));
+```
+
+**O que volta:** nada. Se não houve exceção, os pedidos foram gravados.
+
+<Warning>
+  A lista enviada **substitui** os pedidos que já existiam. Mande sempre a lista completa.
+</Warning>
+
+Saiba mais no guia [Pedidos](/guias/pedidos).
+
+### Listar vendas
+
+Use para conferir o que foi vendido num período, por exemplo para fechar o caixa ou conferir com
+o extrato. Cada pagamento aprovado vira uma venda.
+
+```java
+SaleListResponse vendas = parcelecart.sales().list(SaleListParams.builder()
+        .startDate("2026-09-01")
+        .endDate("2026-09-30")
+        .startTime("00:00:00")
+        .endTime("23:59:59")
+        .status(SaleStatus.CONFIRMADA) // opcional: só as confirmadas
+        .page(1)
+        .limit(20)
+        .build());
+
+for (SaleListResponseEdge item : vendas.getEdges()) {
+    SaleListNode venda = item.getNode();
+    System.out.println(venda.getId() + " " + venda.getDateOfSale() + " R$ " + venda.getValueBrute());
+}
+```
+
+**O que volta:**
+
+- `getEdges()`: a lista. Cada item traz a venda em `getNode()`.
+- `getNode().getValueBrute()` e `getValueLiquid()`: o valor cobrado e o valor líquido, **em reais**.
+- `getNode().getStatus()`: `PENDENTE`, `CONFIRMADA`, `DESFEITA`, `NEGADA` ou `ESTORNADA`.
+- `getPageInfo().getHasNextPage()`: `true` quando há mais páginas.
+
+<Warning>
+  O período é obrigatório: `startDate`, `endDate`, `startTime` e `endTime`. Sem eles, a
+  consulta é recusada.
+</Warning>
+
+Saiba mais no guia [Vendas](/guias/vendas).
+
+### Consultar uma venda
+
+Use para ver tudo sobre uma venda: valores, taxa, bandeira, parcelas e os comprovantes.
+
+```java
+SaleDetail venda = parcelecart.sales().get("fb8410ef-b4cb-44a2-9b9f-f02786a4d8c1");
+
+System.out.println(venda.getStatus());        // CONFIRMADA, ESTORNADA…
+System.out.println(venda.getValueBrute());    // valor cobrado, em reais
+System.out.println(venda.getFee_tr());        // taxa da transação
+System.out.println(venda.getClientReceipt()); // comprovante da via do cliente
+```
+
+**O que volta:**
+
+- `getValueBrute()` e `getValueLiquid()`: o valor cobrado e o valor líquido, em reais.
+- `getFee_tr()`: a taxa da transação.
+- `getBrand()`, `getInstallment()` e `getCardNumber()`: bandeira, parcelas e cartão (mascarado).
+- `getClientReceipt()` e `getMerchantReceipt()`: o comprovante, via do cliente e via da loja.
+
+<Tip>
+  O id da venda aparece na [listagem de vendas](#listar-vendas) e também no link pago: em
+  `getPayments()`, campo `getId_sale()`.
+</Tip>
+
+Saiba mais no guia [Vendas](/guias/vendas).
+
+### Recebíveis do mês
+
+Use para saber quanto dinheiro vai cair na sua conta em cada dia de um mês.
+
+```java
+List<ReceivableMonthlyItem> dias = parcelecart.receivables().getMonthly(2026, 9); // setembro de 2026
+
+for (ReceivableMonthlyItem dia : dias) {
+    System.out.println(dia.getDay() + ": " + dia.getValue());
+}
+```
+
+**O que volta:** uma lista com um item por dia.
+
+- `getDay()`: o dia.
+- `getValue()`: quanto você recebe nesse dia, já em texto (`"R$ 136,50"`).
+
+<Tip>
+  Os valores dos recebíveis vêm **em texto, já formatados em reais**, prontos para mostrar. Não
+  são números: para fazer contas, use as [vendas](#listar-vendas).
+</Tip>
+
+Saiba mais no guia [Recebíveis](/guias/recebiveis).
+
+### Recebíveis do dia
+
+Use para ver, num dia específico, quanto vai cair de cartão (por bandeira) e de Pix.
+
+```java
+ReceivableDaily dia = parcelecart.receivables().getDaily(2026, 9, 2); // 2 de setembro de 2026
+
+for (ReceivableDailyCardReceivable cartao : dia.getCardReceivables()) {
+    System.out.println(cartao.getBrand() + ": crédito " + cartao.getCreditValue()
+            + ", débito " + cartao.getDebitValue());
+}
+System.out.println("Pix: " + dia.getPixReceivables());
+```
+
+**O que volta:**
+
+- `getCardReceivables()`: uma linha por bandeira, com `getBrand()`, `getCreditValue()` e
+  `getDebitValue()`.
+- `getPixReceivables()`: o total de Pix do dia.
+
+<Tip>
+  Mês e dia podem ir como número (`9`) ou como texto (`"09"`): o SDK completa o zero.
+</Tip>
+
+Saiba mais no guia [Recebíveis](/guias/recebiveis).
+
+### Simular taxas
+
+Use antes de cobrar, para mostrar ao cliente quanto fica cada opção (à vista, parcelado, débito ou
+Pix) já com as taxas.
+
+```java
+FeeSimulationResult simulacao = parcelecart.simulator().consultPaymentFees(new FeeSimulationRequest()
+        .value(15075)            // R$ 150,75 em centavos
+        .typeOut(TypeOut.PRICE)); // resposta em reais (TypeOut.CENTS = em centavos)
+
+for (FeeSimulationCondition opcao : simulacao.getCREDIT_CARD()) {
+    System.out.println(opcao.getInstallment() + "x de R$ " + opcao.getInstallment_amount()
+            + " (total R$ " + opcao.getTotal_amount() + ")");
+}
+System.out.println("Pix: R$ " + simulacao.getPIX().getTotal_amount());
+```
+
+**O que volta:**
+
+- `getCREDIT_CARD()`: uma opção por número de parcelas, de 1x até o máximo permitido.
+- `getDEBIT()` e `getPIX()`: uma opção cada.
+- Em cada opção: `getInstallment_amount()` (valor da parcela), `getTotal_amount()` (total com
+  taxas) e `getTotal_effective_cost()` (Custo Efetivo Total, em %).
+
+<Tip>
+  Com `TypeOut.PRICE` os valores voltam em reais; com `TypeOut.CENTS`, em centavos.
+</Tip>
+
+Saiba mais no guia [Simulador de taxas](/guias/simulador-de-taxas).
+
+## <Icon icon="triangle-exclamation" iconType="solid" /> Erros
+
+As exceções ficam no pacote `br.com.parcelecart.sdk.exception` e herdam de
+`ParceleCartException` (unchecked).
+
+| Classe | Quando | `getStatus()` |
+|---|---|---|
+| `BadRequestException` | Dados recusados pela API | 400 |
+| `AuthenticationException` | Credenciais inválidas | 401 |
+| `NotFoundException` | Recurso não existe | 404 |
+| `ConnectionException` | Sem resposta: rede ou tempo esgotado | 0 |
+| `ParceleCartException` | Base de todas; qualquer outro status | o da resposta |
+
+```java
+try {
+    parcelecart.paymentLinks().create(request);
+} catch (BadRequestException e) {
+    System.err.println("Corrija os dados: " + e.getMessages());
+} catch (ParceleCartException e) {
+    System.err.println(e.getStatus() + " " + e.getMessage());
+}
+```
+
+**Cartão recusado não é exceção:** o resultado volta em `getStatus()` e `getMessage()` da cobrança.
+
+## <Icon icon="arrow-right" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Guia completo no GitHub" icon="github" href="https://github.com/parcele-cart/sdk/tree/main/java">
+    Todas as opções, exemplos de cada recurso, modelos e o detalhe das exceções.
+  </Card>
+  <Card title="Cobranças" icon="receipt" href="/guias/cobrancas/visao-geral">
+    Entenda cada forma de cobrança antes de escolher a sua.
+  </Card>
+</CardGroup>

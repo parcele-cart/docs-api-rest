@@ -1,0 +1,784 @@
+---
+title: "Delphi"
+description: "SDK oficial para Delphi 7 ou mais novo: sem DLL, HTTPS nativo do Windows e nada para liberar da memória."
+icon: "/images/sdks/delphi.svg"
+---
+
+<Card title="ParceleCart para Delphi" icon="/images/sdks/delphi.svg" horizontal>
+  Delphi 7 ao 12 · Windows · sem DLL de OpenSSL · instalação pelo Boss ou pela pasta do código
+</Card>
+
+## <Icon icon="clipboard-list" iconType="solid" /> Pré-requisitos
+
+- **Delphi 7 ou mais novo** (7, 2007, 2009 a XE8 e 10 a 12), no Windows.
+- Windows com **TLS 1.2**. O Windows 7 e o Server 2008 R2 precisam da atualização
+  [KB3140245](https://support.microsoft.com/kb/3140245).
+- `clientId` e `clientSecret` gerados no [Portal de Vendas](https://portal.parcelecart.com.br/).
+
+O SDK usa o HTTPS do próprio Windows (WinHTTP). Não precisa de Indy nem das DLLs do OpenSSL.
+
+## <Icon icon="download" iconType="solid" /> Instalação
+
+<Tabs>
+  <Tab title="Manual (todas as versões)">
+    1. Baixe o código do [repositório dos SDKs](https://github.com/parcele-cart/sdk).
+    2. Aponte o Delphi para a pasta `delphi\src`:
+       - **Delphi 2009 ou mais novo:** *Tools > Options > Language > Delphi > Library > Library Path*.
+       - **Delphi 7 e 2007:** *Tools > Environment Options > Library > Library path*.
+    3. Use as units no seu código:
+
+    ```pascal
+    uses
+      ParceleCart.Client, ParceleCart.Models, ParceleCart.Errors, ParceleCart.Text;
+    ```
+  </Tab>
+  <Tab title="Boss (Delphi XE ou mais novo)">
+    ```bash
+    boss install github.com/parcele-cart/sdk
+    ```
+
+    O Boss coloca a pasta `delphi/src` no caminho de busca do projeto.
+  </Tab>
+</Tabs>
+
+<Tip>
+  No Delphi XE2 ou mais novo, se aparecer *File not found: SysUtils.dcu*, confira em
+  *Project > Options > Delphi Compiler > Unit scope names* se há `System;Winapi;System.Win`.
+</Tip>
+
+## <Icon icon="list-ol" iconType="solid" /> Primeiros passos
+
+<Steps>
+  <Step title="Guarde as credenciais em variáveis de ambiente">
+    Nunca no código.
+
+    ```bat
+    setx PARCELECART_CLIENT_ID seu-client-id
+    setx PARCELECART_CLIENT_SECRET seu-client-secret
+    ```
+  </Step>
+  <Step title="Crie o cliente uma vez">
+    Reaproveite a mesma instância em todo o sistema e libere só ao fechar.
+
+    ```pascal
+    var
+      Api: TParceleCartClient;
+
+    procedure IniciarParceleCart;
+    begin
+      Api := TParceleCartClient.Create(ParceleCartOptions(
+        GetEnvironmentVariable('PARCELECART_CLIENT_ID'),
+        GetEnvironmentVariable('PARCELECART_CLIENT_SECRET'),
+        peSandbox)); // troque para peProduction quando for ao ar
+    end;
+    ```
+  </Step>
+  <Step title="Crie o primeiro link de pagamento">
+    ```pascal
+    var
+      Req: TPaymentLinkRequest;
+      Link: TPaymentLink;
+    begin
+      Req := NewPaymentLinkRequest;      // sempre comece com NewXxx
+      Req.valueLiquid := 15075;          // R$ 150,75 em centavos
+      Req.expirationDate := '2026-12-31';
+      SetLength(Req.orders, 1);
+      Req.orders[0].orderIds := ParceleCartStrings(['PEDIDO-123']);
+
+      Link := Api.PaymentLinks.CreateLink(Req);
+
+      ShowMessage(Link.paymentUrl);      // envie esta URL para o seu cliente pagar
+    end;
+    ```
+
+    O método se chama `CreateLink` porque, no Delphi, `Create` é o nome do construtor.
+  </Step>
+</Steps>
+
+## <Icon icon="key" iconType="solid" /> Onde vai o token?
+
+Você **não passa o token** em nenhum método. Na primeira chamada, o cliente faz o login com o
+seu `ClientId` e `ClientSecret`, guarda o token em memória e o coloca no cabeçalho
+`Authorization: Bearer <token>` de todas as chamadas seguintes. Perto de vencer, ou se a API
+recusar o token, faz o login de novo sozinho.
+
+## <Icon icon="table-list" iconType="solid" /> Envio e resposta
+
+Tudo o que você envia e recebe são **records**: o Delphi libera a memória sozinho, então você
+nunca dá `Free` no que o SDK devolve.
+
+| Regra | Como funciona |
+|---|---|
+| **Comece com `NewXxx`** | `NewPaymentLinkRequest`, `NewCreditCardChargeRequest`… Um record local não vem zerado no Delphi; o `NewXxx` garante tudo limpo |
+| **Campos opcionais** | Número ou booleano opcional tem um `HasXxx: Boolean` ao lado. Só vai para a API se `HasXxx` for `True` |
+| **Status e bandeiras** | Constantes de texto, como `PaymentLinkStatus_PAGO`. Valores novos da API chegam sem erro |
+| **Valores em dinheiro** | `Currency`, sempre com ponto no JSON, mesmo com o Windows em português |
+
+## <Icon icon="route" iconType="solid" /> Um fluxo completo
+
+O caminho mais comum, do começo ao fim: cobrar com um link e confirmar o pagamento.
+
+<Steps>
+  <Step title="Crie o link de pagamento">
+    Informe o valor em centavos, até quando o link vale e o código do pedido no seu sistema.
+
+    ```pascal
+    var
+      Req: TPaymentLinkRequest;
+      Link: TPaymentLink;
+      IdDoLink: string;
+    begin
+      Req := NewPaymentLinkRequest;
+      Req.valueLiquid := 15075; // R$ 150,75 em centavos
+      Req.expirationDate := '2026-12-31';
+      SetLength(Req.orders, 1);
+      Req.orders[0].orderIds := ParceleCartStrings(['PEDIDO-123']);
+
+      Link := Api.PaymentLinks.CreateLink(Req);
+
+      IdDoLink := Link.id; // guarde no seu banco, junto com o pedido
+    end;
+    ```
+  </Step>
+  <Step title="Envie a paymentUrl ao cliente">
+    A `paymentUrl` é a página onde o cliente paga. Mande por e-mail, WhatsApp, SMS ou mostre na
+    sua tela.
+
+    ```pascal
+    procedure EnviarAoCliente(const Link: TPaymentLink);
+    var
+      Mensagem: string;
+    begin
+      Mensagem := 'Olá, Maria! Para pagar o pedido PEDIDO-123, acesse: ' + Link.paymentUrl;
+      // envie a mensagem pelo canal que você já usa com o cliente
+    end;
+    ```
+  </Step>
+  <Step title="Confira se o cliente pagou">
+    Consulte o link e olhe o `status`. Ele começa em `PENDENTE` e vira `PAGO` quando o pagamento
+    é aprovado.
+
+    ```pascal
+    var
+      Detalhe: TPaymentLinkDetail;
+    begin
+      // use o id guardado no passo 1
+      Detalhe := Api.PaymentLinks.Get('c80115e5-1fcf-4370-a81c-c90530680c35');
+
+      if Detalhe.status = PaymentLinkStatus_PAGO then
+      begin
+        // pago: libere o pedido
+      end;
+    end;
+    ```
+
+    Para não ficar consultando de tempos em tempos, use [webhooks](/guias/webhooks/visao-geral):
+    a ParceleCart avisa o seu sistema sempre que o status muda.
+  </Step>
+  <Step title="Baixe o comprovante">
+    Com o link pago, peça o comprovante para enviar ao cliente ou guardar no seu sistema.
+
+    ```pascal
+    var
+      Comprovante: TReceiptPdf;
+    begin
+      Comprovante := Api.PaymentLinks.GetReceiptPdf('c80115e5-1fcf-4370-a81c-c90530680c35');
+
+      ShowMessage(Comprovante.urlPdf); // endereço para baixar o PDF
+    end;
+    ```
+  </Step>
+</Steps>
+
+## <Icon icon="cubes" iconType="solid" /> Exemplos por recurso
+
+| Recurso | Métodos |
+|---|---|
+| `PaymentLinks` | [`CreateLink`](#criar-um-link-de-pagamento), [`List`](#listar-links), [`Get`](#consultar-um-link), [`GetReceiptPdf`](#baixar-o-comprovante), [`Cancel`](#cancelar-um-link) |
+| `Charges` | [`GeneratePixQrCode`](#gerar-um-pix-qr-code), [`PayWithCreditCard`](#cobrar-no-cartão-de-crédito), [`CreateBoletoPix`](#gerar-um-bolepix) |
+| `Orders` | [`Upsert`](#associar-pedidos-a-um-link-ou-venda) |
+| `Sales` | [`List`](#listar-vendas), [`Get`](#consultar-uma-venda) |
+| `Receivables` | [`GetDaily`](#recebíveis-do-dia), [`GetMonthly`](#recebíveis-do-mês) |
+| `Simulator` | [`ConsultPaymentFees`](#simular-taxas) |
+
+Os exemplos usam o `Api` criado nos primeiros passos. A unit precisa de `ParceleCart.Models` e
+`ParceleCart.Text` no `uses`, além de `SysUtils` e `Dialogs` (para `IntToStr`, `FormatFloat` e
+`ShowMessage`).
+
+Onde aparece um id como `c80115e5-1fcf-4370-a81c-c90530680c35`, use o `id` que a API devolveu
+quando você criou o link (ou a venda).
+
+### Criar um link de pagamento
+
+Use para cobrar alguém sem lidar com cartão ou Pix no seu sistema: você recebe um endereço, envia
+ao cliente e ele escolhe como pagar.
+
+```pascal
+var
+  Req: TPaymentLinkRequest;
+  Link: TPaymentLink;
+begin
+  Req := NewPaymentLinkRequest;
+  Req.valueLiquid := 15075;           // R$ 150,75 em centavos
+  Req.expirationDate := '2026-12-31'; // último dia para pagar
+  SetLength(Req.orders, 1);
+  Req.orders[0].orderIds := ParceleCartStrings(['PEDIDO-123']); // o código do pedido no seu sistema
+  Req.orders[0].description := 'Compra na loja';
+  // opcional: quais meios de pagamento aparecem para o cliente
+  Req.availableLinkMethods := ParceleCartStrings([LinkMethod_CARD, LinkMethod_PIX_QR_CODE, LinkMethod_BOLETO]);
+  // opcional: a ParceleCart manda o link por e-mail ao cliente
+  Req.notifications.email.to_ := ParceleCartStrings(['maria@exemplo.com']);
+
+  Link := Api.PaymentLinks.CreateLink(Req);
+
+  ShowMessage(Link.id);         // guarde no seu banco
+  ShowMessage(Link.paymentUrl); // envie ao cliente
+end;
+```
+
+**O que volta:**
+
+- `id`: o código do link. Guarde: é com ele que você consulta, cancela e baixa o comprovante.
+- `paymentUrl`: a página onde o cliente paga.
+- `status`: começa em `PENDENTE` (`PaymentLinkStatus_PENDENTE`).
+- `valueLiquid`: o valor **em reais** (`150,75`).
+
+<Warning>
+  Valores vão **em centavos**: R$ 150,75 é `15075`. Na resposta, o mesmo valor volta em reais.
+  Veja [Valores monetários](/guias/conceitos/valores-monetarios).
+</Warning>
+
+Saiba mais no guia [Link de pagamento](/guias/cobrancas/link-de-pagamento).
+
+### Consultar um link
+
+Use para saber em que pé está uma cobrança: se o cliente já pagou, se o link venceu ou se foi
+cancelado.
+
+```pascal
+var
+  Detalhe: TPaymentLinkDetail;
+begin
+  Detalhe := Api.PaymentLinks.Get('c80115e5-1fcf-4370-a81c-c90530680c35');
+
+  if Detalhe.status = PaymentLinkStatus_PAGO then
+    ShowMessage('Pago em ' + Detalhe.paymentDate)
+  else
+    ShowMessage('Ainda não pago: ' + Detalhe.status);
+end;
+```
+
+**O que volta:**
+
+- `status`: `PENDENTE`, `PROCESSANDO`, `PAGO`, `EXPIRADO`, `CANCELADO` ou `ESTORNADA`. Compare
+  com as constantes, como `PaymentLinkStatus_PAGO`.
+- `paymentDate`: a data do pagamento (vazia enquanto não foi pago).
+- `payments`: as tentativas de pagamento. Na que deu certo, `id_sale` traz o id da venda.
+- `orders`: os pedidos ligados ao link.
+
+<Tip>
+  O que cada status quer dizer está em [Ciclo de status](/guias/conceitos/ciclo-de-status). Se o
+  id não existir, a chamada lança `EParceleCartNotFound`.
+</Tip>
+
+Saiba mais no guia [Consultar links](/guias/cobrancas/consultar-links).
+
+### Listar links
+
+Use para ver vários links de uma vez, por exemplo todos os criados num mês ou só os que já foram
+pagos.
+
+```pascal
+var
+  Params: TListPaymentLinksParams;
+  Pagina: TPaymentLinkListResponse;
+  Texto: string;
+  I: Integer;
+begin
+  Params := NewListPaymentLinksParams;
+  Params.dateType := DateType_CREATION; // filtrar pela data de criação
+  Params.startDate := '2026-09-01';
+  Params.endDate := '2026-09-30';
+  Params.startTime := '00:00:00';
+  Params.endTime := '23:59:59';
+  Params.status := PaymentLinkStatus_PAGO; // opcional: só os pagos
+  Params.HasPage := True;
+  Params.page := 1;
+  Params.HasLimit := True;
+  Params.limit := 20;
+
+  Pagina := Api.PaymentLinks.List(Params);
+
+  Texto := '';
+  for I := 0 to High(Pagina.edges) do
+    Texto := Texto + Pagina.edges[I].node.id + ' ' + Pagina.edges[I].node.status + ' R$ ' +
+      FormatFloat('0.00', Pagina.edges[I].node.valueLiquid) + #13#10;
+  ShowMessage(Texto);
+
+  if Pagina.pageInfo.HasHasNextPage and Pagina.pageInfo.hasNextPage then
+  begin
+    // tem mais links: peça a página 2
+  end;
+end;
+```
+
+**O que volta:**
+
+- `edges`: a lista. Cada item traz o link em `node`.
+- `pageInfo.hasNextPage`: `True` quando há mais páginas (confira antes se `HasHasNextPage` é
+  `True`, ou seja, se o campo veio).
+- `pageInfo.totalItems`: quantos links o filtro encontrou.
+
+<Warning>
+  O período é obrigatório: `dateType`, `startDate`, `endDate`, `startTime` e `endTime`. Sem
+  eles, a consulta é recusada.
+</Warning>
+
+Saiba mais no guia [Consultar links](/guias/cobrancas/consultar-links).
+
+### Cancelar um link
+
+Use quando a cobrança não vale mais (o pedido foi desfeito ou o valor mudou) e você quer impedir
+que o cliente pague.
+
+```pascal
+var
+  Resposta: TMessageResponse;
+begin
+  Resposta := Api.PaymentLinks.Cancel('c80115e5-1fcf-4370-a81c-c90530680c35');
+
+  ShowMessage(Resposta.message); // 'Link de pagamento cancelado com sucesso'
+end;
+```
+
+**O que volta:**
+
+- `message`: a confirmação, em texto. O link passa para `CANCELADO`.
+
+<Warning>
+  Só dá para cancelar o que ainda não foi pago. Cobrança já paga no cartão não é cancelada pela
+  API: fale com o [suporte](/suporte).
+</Warning>
+
+Saiba mais no guia [Cancelar cobrança](/guias/cobrancas/cancelar-cobranca).
+
+### Baixar o comprovante
+
+Use depois que o link foi pago, para mandar o comprovante ao cliente ou guardar no seu sistema.
+
+```pascal
+var
+  Comprovante: TReceiptPdf;
+begin
+  Comprovante := Api.PaymentLinks.GetReceiptPdf('c80115e5-1fcf-4370-a81c-c90530680c35');
+
+  ShowMessage(Comprovante.urlPdf); // endereço para baixar o PDF
+end;
+```
+
+**O que volta:**
+
+- `urlPdf`: o endereço do PDF. É temporário: baixe logo e não guarde o endereço.
+- `data`: o conteúdo do comprovante (título e linhas), se quiser montar na sua própria tela.
+
+<Tip>
+  Peça o comprovante só com o link `PAGO`. Antes disso, a chamada lança `EParceleCartNotFound`.
+</Tip>
+
+Saiba mais no guia [Comprovante em PDF](/guias/cobrancas/comprovante-pdf).
+
+### Gerar um Pix QR Code
+
+Use para mostrar o Pix na sua própria tela (no caixa, no site ou no app), sem mandar o cliente
+para a página de pagamento. A ParceleCart cria um link junto, para você acompanhar o pagamento.
+
+```pascal
+var
+  Req: TPixQrCodeRequest;
+  Pix: TPixQrCodeResult;
+  CopiaECola, Imagem, IdDoLink: string;
+begin
+  Req := NewPixQrCodeRequest;
+  Req.paymentLink.valueLiquid := 15075; // R$ 150,75 em centavos
+  Req.paymentLink.expirationDate := '2026-12-31';
+  SetLength(Req.paymentLink.orders, 1);
+  Req.paymentLink.orders[0].orderIds := ParceleCartStrings(['PEDIDO-123']);
+
+  Pix := Api.Charges.GeneratePixQrCode(Req);
+
+  CopiaECola := Pix.pixQrCode.emv;       // texto para o cliente copiar
+  Imagem := Pix.pixQrCode.qrcode.base64; // imagem do QR Code
+  IdDoLink := Pix.idPaymentLink;         // para consultar se pagou
+end;
+```
+
+**O que volta:**
+
+- `pixQrCode.emv`: o código Pix "copia e cola".
+- `pixQrCode.qrcode.base64`: a imagem do QR Code, pronta para mostrar.
+- `idPaymentLink`: o id do link criado junto. Use em [Consultar um link](#consultar-um-link).
+- `status` e `errors`: confira os dois. `errors` pode trazer problemas mesmo sem exceção (veja
+  com `ParceleCartJoin(Pix.errors, '; ')`).
+
+<Tip>
+  Mostre também o código copia e cola, em texto. Quem paga pelo celular não consegue ler o QR
+  Code na própria tela.
+</Tip>
+
+Saiba mais no guia [Pix QR Code](/guias/cobrancas/pix-qr-code).
+
+### Cobrar no cartão de crédito
+
+Use quando o cliente digita os dados do cartão no seu próprio sistema. Uma chamada só cria o link e
+já faz a cobrança.
+
+```pascal
+var
+  Req: TCreditCardChargeRequest;
+  Cobranca: TCreditCardChargeResult;
+begin
+  Req := NewCreditCardChargeRequest;
+  Req.customer.name := 'Maria Silva';
+  Req.customer.email := 'maria@exemplo.com';
+  Req.customer.document := '12345678909'; // CPF ou CNPJ, só números
+  Req.payment.paymentMethod := CreditCardChargeRequestPaymentPaymentMethod_CREDIT_CARD;
+  Req.payment.installment := 3; // número de parcelas
+  Req.cardInfo.number := '4761120000000148';
+  Req.cardInfo.holderName := 'MARIA SILVA'; // como está impresso no cartão
+  Req.cardInfo.month := 12;
+  Req.cardInfo.year := 2034;
+  Req.cardInfo.cvv := '111';
+  Req.paymentLink.valueBrute := 15075; // R$ 150,75 em centavos (aqui o campo é valueBrute)
+  Req.paymentLink.expirationDate := '2026-12-31';
+  SetLength(Req.paymentLink.orders, 1);
+  Req.paymentLink.orders[0].orderIds := ParceleCartStrings(['PEDIDO-123']);
+
+  Cobranca := Api.Charges.PayWithCreditCard(Req);
+
+  if Cobranca.status = CreditCardChargeResultStatus_PAGO then
+  begin
+    // aprovado: libere o pedido
+  end
+  else
+    ShowMessage(Cobranca.message); // motivo, em texto para mostrar ao cliente
+end;
+```
+
+**O que volta:**
+
+- `status`: `PAGO` quando aprovado (`CreditCardChargeResultStatus_PAGO`). `PENDENTE` ou
+  `PROCESSANDO` enquanto está em análise.
+- `message`: o resultado em texto amigável, bom para mostrar ao cliente.
+- `idPaymentLink`: o id do link criado junto, para consultar depois.
+
+<Warning>
+  **Cartão recusado não é exceção.** A chamada volta normalmente e o resultado está em
+  `status` e `message`. Exceção só aparece quando a API não aceita o pedido, por exemplo com um
+  campo faltando. No Sandbox, `4761120000000148` aprova parcelado, `4548812049400004` (CVV
+  `123`) aprova à vista e `4111111111111111` simula uma recusa, que volta em `status` e
+  `message`, não como exceção ([Simular pagamento](/api-reference/simular-pagamento)).
+</Warning>
+
+Saiba mais no guia [Cartão de crédito](/guias/cobrancas/cartao-de-credito).
+
+### Gerar um Bolepix
+
+Use quando o cliente prefere boleto. O Bolepix é um boleto com um Pix no mesmo PDF: o cliente
+escolhe como pagar.
+
+```pascal
+var
+  Req: TBoletoPixRequest;
+  Bolepix: TBolepixResult;
+  Pdf, LinhaDigitavel, PixCopiaECola: string;
+begin
+  Req := NewBoletoPixRequest;
+  Req.customer.name := 'Maria Silva';
+  Req.customer.email := 'maria@exemplo.com';
+  Req.customer.document := '12345678909';
+  Req.payment.valueLiquid := 15075;    // R$ 150,75 em centavos
+  Req.payment.dueDate := '2026-12-31'; // vencimento
+  SetLength(Req.payment.orders, 1);
+  Req.payment.orders[0].orderIds := ParceleCartStrings(['PEDIDO-123']);
+  // as três opções abaixo começam False no NewBoletoPixRequest: ligue as que quiser
+  Req.payment.showPixOnPDF := True;      // põe o Pix no PDF: é isso que faz o Bolepix
+  Req.payment.showDocument := True;      // gera o PDF do boleto
+  Req.payment.showImagesBase64 := False; // não precisa das imagens em base64
+
+  Bolepix := Api.Charges.CreateBoletoPix(Req);
+
+  Pdf := Bolepix.paymentLink.chargeDocument.urlPdf; // PDF para enviar ao cliente
+  LinhaDigitavel := Bolepix.payment.boleto.bankLine;
+  PixCopiaECola := Bolepix.payment.pix.emv;
+end;
+```
+
+**O que volta:**
+
+- `paymentLink.chargeDocument.urlPdf`: o PDF do boleto.
+- `payment.boleto.bankLine`: a linha digitável, para pagar pelo app do banco.
+- `payment.pix.emv`: o Pix copia e cola.
+- `paymentLink.paymentLinkId`: o id do link criado junto, para consultar depois.
+
+<Warning>
+  O valor mínimo do boleto é **R$ 5,00** (`500`). O vencimento pode ser ajustado para até dois
+  dias úteis antes da data de expiração do link.
+</Warning>
+
+Saiba mais no guia [Boleto e Bolepix](/guias/cobrancas/boleto-e-bolepix).
+
+### Associar pedidos a um link ou venda
+
+Use para ligar uma cobrança aos códigos do seu sistema (pedido, protocolo, nota) depois que ela
+já existe, ou para corrigir esses códigos.
+
+```pascal
+var
+  Req: TOrderUpsertRequest;
+begin
+  Req := NewOrderUpsertRequest;
+  Req.idTypeAllocated := 'c80115e5-1fcf-4370-a81c-c90530680c35'; // id do link (ou da venda)
+  Req.typeAllocated := TypeAllocated_PAYMENTS;                    // PAYMENTS = link; SALES = venda
+  SetLength(Req.orders, 1);
+  Req.orders[0].orderIds := ParceleCartStrings(['PEDIDO-123', 'PEDIDO-124']);
+  Req.orders[0].description := 'Compra na loja';
+
+  Api.Orders.Upsert(Req);
+end;
+```
+
+**O que volta:** nada. Se não houve exceção, os pedidos foram gravados.
+
+<Warning>
+  A lista enviada **substitui** os pedidos que já existiam. Mande sempre a lista completa.
+</Warning>
+
+Saiba mais no guia [Pedidos](/guias/pedidos).
+
+### Listar vendas
+
+Use para conferir o que foi vendido num período, por exemplo para fechar o caixa ou conferir com
+o extrato. Cada pagamento aprovado vira uma venda.
+
+```pascal
+var
+  Params: TListSalesParams;
+  Vendas: TSaleListResponse;
+  Texto: string;
+  I: Integer;
+begin
+  Params := NewListSalesParams;
+  Params.startDate := '2026-09-01';
+  Params.endDate := '2026-09-30';
+  Params.startTime := '00:00:00';
+  Params.endTime := '23:59:59';
+  Params.status := SaleStatus_CONFIRMADA; // opcional: só as confirmadas
+  Params.HasPage := True;
+  Params.page := 1;
+  Params.HasLimit := True;
+  Params.limit := 20;
+
+  Vendas := Api.Sales.List(Params);
+
+  Texto := '';
+  for I := 0 to High(Vendas.edges) do
+    Texto := Texto + Vendas.edges[I].node.id + ' ' + Vendas.edges[I].node.dateOfSale + ' R$ ' +
+      FormatFloat('0.00', Vendas.edges[I].node.valueBrute) + #13#10;
+  ShowMessage(Texto);
+end;
+```
+
+**O que volta:**
+
+- `edges`: a lista. Cada item traz a venda em `node`.
+- `node.valueBrute` e `node.valueLiquid`: o valor cobrado e o valor líquido, **em reais**.
+- `node.status`: `PENDENTE`, `CONFIRMADA`, `DESFEITA`, `NEGADA` ou `ESTORNADA`.
+- `pageInfo.hasNextPage`: `True` quando há mais páginas.
+
+<Warning>
+  O período é obrigatório: `startDate`, `endDate`, `startTime` e `endTime`. Sem eles, a
+  consulta é recusada.
+</Warning>
+
+Saiba mais no guia [Vendas](/guias/vendas).
+
+### Consultar uma venda
+
+Use para ver tudo sobre uma venda: valores, taxa, bandeira, parcelas e os comprovantes.
+
+```pascal
+var
+  Venda: TSaleDetail;
+begin
+  Venda := Api.Sales.Get('fb8410ef-b4cb-44a2-9b9f-f02786a4d8c1');
+
+  ShowMessage(Venda.status);                          // 'CONFIRMADA', 'ESTORNADA'...
+  ShowMessage(FormatFloat('0.00', Venda.valueBrute)); // valor cobrado, em reais
+  ShowMessage(Venda.fee_tr);                          // taxa da transação
+  ShowMessage(Venda.clientReceipt);                   // comprovante da via do cliente
+end;
+```
+
+**O que volta:**
+
+- `valueBrute` e `valueLiquid`: o valor cobrado e o valor líquido, em reais.
+- `fee_tr`: a taxa da transação.
+- `brand`, `installment` e `cardNumber`: bandeira, parcelas e cartão (mascarado).
+- `clientReceipt` e `merchantReceipt`: o comprovante, via do cliente e via da loja.
+
+<Tip>
+  O id da venda aparece na [listagem de vendas](#listar-vendas) e também no link pago: em
+  `payments`, campo `id_sale`.
+</Tip>
+
+Saiba mais no guia [Vendas](/guias/vendas).
+
+### Recebíveis do mês
+
+Use para saber quanto dinheiro vai cair na sua conta em cada dia de um mês.
+
+```pascal
+var
+  Dias: TReceivableMonthly;
+  Texto: string;
+  I: Integer;
+begin
+  Dias := Api.Receivables.GetMonthly(2026, 9); // setembro de 2026
+
+  Texto := '';
+  for I := 0 to High(Dias) do
+    Texto := Texto + Dias[I].day + ': ' + Dias[I].value + #13#10;
+  ShowMessage(Texto);
+end;
+```
+
+**O que volta:** uma lista com um item por dia.
+
+- `day`: o dia.
+- `value`: quanto você recebe nesse dia, já em texto (`'R$ 136,50'`).
+
+<Tip>
+  Os valores dos recebíveis vêm **em texto, já formatados em reais**, prontos para mostrar. Não
+  são números: para fazer contas, use as [vendas](#listar-vendas).
+</Tip>
+
+Saiba mais no guia [Recebíveis](/guias/recebiveis).
+
+### Recebíveis do dia
+
+Use para ver, num dia específico, quanto vai cair de cartão (por bandeira) e de Pix.
+
+```pascal
+var
+  Dia: TReceivableDaily;
+  Texto: string;
+  I: Integer;
+begin
+  Dia := Api.Receivables.GetDaily(2026, 9, 2); // 2 de setembro de 2026
+
+  Texto := '';
+  for I := 0 to High(Dia.cardReceivables) do
+    Texto := Texto + Dia.cardReceivables[I].brand + ': crédito ' + Dia.cardReceivables[I].creditValue +
+      ', débito ' + Dia.cardReceivables[I].debitValue + #13#10;
+  Texto := Texto + 'Pix: ' + Dia.pixReceivables;
+  ShowMessage(Texto);
+end;
+```
+
+**O que volta:**
+
+- `cardReceivables`: uma linha por bandeira, com `brand`, `creditValue` e `debitValue`.
+- `pixReceivables`: o total de Pix do dia.
+
+<Tip>
+  Mês e dia podem ir como número (`9`) ou como texto (`'09'`): o SDK completa o zero.
+</Tip>
+
+Saiba mais no guia [Recebíveis](/guias/recebiveis).
+
+### Simular taxas
+
+Use antes de cobrar, para mostrar ao cliente quanto fica cada opção (à vista, parcelado, débito ou
+Pix) já com as taxas.
+
+```pascal
+var
+  Req: TFeeSimulationRequest;
+  Simulacao: TFeeSimulationResult;
+  Texto: string;
+  I: Integer;
+begin
+  Req := NewFeeSimulationRequest;
+  Req.HasValue := True;         // value é opcional: ligue a flag para ele ir na chamada
+  Req.value := 15075;           // R$ 150,75 em centavos
+  Req.typeOut := TypeOut_PRICE; // resposta em reais (TypeOut_CENTS = em centavos)
+
+  Simulacao := Api.Simulator.ConsultPaymentFees(Req);
+
+  Texto := '';
+  for I := 0 to High(Simulacao.CREDIT_CARD) do
+    Texto := Texto + IntToStr(Simulacao.CREDIT_CARD[I].installment) + 'x de R$ ' +
+      FormatFloat('0.00', Simulacao.CREDIT_CARD[I].installment_amount) + ' (total R$ ' +
+      FormatFloat('0.00', Simulacao.CREDIT_CARD[I].total_amount) + ')' + #13#10;
+  Texto := Texto + 'Pix: R$ ' + FormatFloat('0.00', Simulacao.PIX.total_amount);
+  ShowMessage(Texto);
+end;
+```
+
+**O que volta:**
+
+- `CREDIT_CARD`: uma opção por número de parcelas, de 1x até o máximo permitido.
+- `DEBIT` e `PIX`: uma opção cada.
+- Em cada opção: `installment_amount` (valor da parcela), `total_amount` (total com taxas) e
+  `total_effective_cost` (Custo Efetivo Total, em %).
+
+<Tip>
+  Com `TypeOut_PRICE` os valores voltam em reais; com `TypeOut_CENTS`, em centavos.
+</Tip>
+
+Saiba mais no guia [Simulador de taxas](/guias/simulador-de-taxas).
+
+## <Icon icon="triangle-exclamation" iconType="solid" /> Erros
+
+| Classe | Quando | `Status` |
+|---|---|---|
+| `EParceleCartBadRequest` | Dados recusados pela API | 400 |
+| `EParceleCartAuthentication` | Credenciais inválidas | 401 |
+| `EParceleCartNotFound` | Recurso não existe | 404 |
+| `EParceleCartConnection` | Sem resposta: rede, TLS ou tempo esgotado | 0 |
+| `EParceleCart` | Base de todas; qualquer outro status | o da resposta |
+
+```pascal
+try
+  Link := Api.PaymentLinks.CreateLink(Req);
+except
+  on E: EParceleCartBadRequest do
+    ShowMessage('Corrija os dados: ' + ParceleCartJoin(E.Messages, '; '));
+  on E: EParceleCartConnection do
+    ShowMessage('Sem resposta da ParceleCart; tente de novo mais tarde');
+  on E: EParceleCart do
+    ShowMessage(IntToStr(E.Status) + ' ' + E.Message);
+end;
+```
+
+**Cartão recusado não é exceção:** o resultado volta em `status` e `message` da cobrança.
+
+## <Icon icon="plug-circle-xmark" iconType="solid" /> Não conecta?
+
+- **Windows 7 / Server 2008 R2:** instale a [KB3140245](https://support.microsoft.com/kb/3140245)
+  e ative o TLS 1.2 como padrão do WinHTTP (a página da Microsoft tem o ajuste automático).
+- **Proxy:** o WinHTTP usa a configuração do `netsh winhttp show proxy`, não a do navegador.
+  Para copiar a do navegador: `netsh winhttp import proxy source=ie`.
+- **Firewall ou antivírus:** libere a saída HTTPS (porta 443) para `api.parcelecart.com.br` e
+  `api-sandbox.parcelecart.com.br`.
+
+## <Icon icon="arrow-right" iconType="solid" /> Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Guia completo no GitHub" icon="github" href="https://github.com/parcele-cart/sdk/tree/main/delphi">
+    Todas as opções, exemplos de cada recurso, records e o detalhe das exceções.
+  </Card>
+  <Card title="Cobranças" icon="receipt" href="/guias/cobrancas/visao-geral">
+    Entenda cada forma de cobrança antes de escolher a sua.
+  </Card>
+</CardGroup>
