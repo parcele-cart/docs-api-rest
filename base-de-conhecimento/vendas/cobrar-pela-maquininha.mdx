@@ -1,0 +1,66 @@
+---
+title: "Cobrar pela maquininha"
+description: "Envie o valor de uma cobrança do portal direto para a maquininha e acompanhe o pagamento."
+icon: "cash-register"
+---
+
+{/* VÍDEO: vendas-cobrar-pela-maquininha (~1:30). Entra aqui quando for gravado. */}
+
+{/* CONFERIR: no código a cobrança remota ainda é marcada como POC. Confirmar se está liberada para todos os cartórios e se só a SmartPOS recebe a cobrança (a lista de escolha mostra todas as maquininhas ativas, inclusive POS). */}
+
+Em vez de digitar o valor na maquininha, você envia a cobrança pelo portal. Ela aparece na
+tela da maquininha escolhida, o cliente paga ali e o portal mostra o resultado.
+
+## Onde fica
+
+Menu **Vendas** → **Realizar cobrança**.
+
+## Passo a passo
+
+<Steps>
+  <Step title="Abra a cobrança">
+    Em **Vendas**, clique em **Realizar cobrança**. Abre a janela **Realizar cobrança**, com o
+    aviso *Envie o valor para a maquininha escolhida*.
+  </Step>
+  <Step title="Preencha valor e pedido">
+    Informe o **Valor** e o **Nº do pedido**.
+  </Step>
+  <Step title="Escolha a maquininha">
+    Em **Maquininha**, clique no cartão da maquininha: ele mostra o nome, o número de série, o
+    aparelho e o operador. Se o cartório tem só uma maquininha ativa, ela já vem escolhida.
+  </Step>
+  <Step title="Envie">
+    Clique em **Enviar para a maquininha**. A janela passa a se chamar **Cobrança na
+    maquininha** e mostra a situação: **Aguardando a maquininha**, depois **Cliente pagando na
+    maquininha** e, no fim, **Pagamento aprovado**, com bandeira, forma de pagamento e parcelas.
+  </Step>
+  <Step title="Se não deu certo, reenvie">
+    Em **Pagamento recusado**, **Cobrança cancelada** ou **A maquininha não respondeu a tempo**,
+    use **Enviar novamente** para repetir a mesma cobrança, ou **Editar e reenviar** para
+    corrigir valor, pedido ou maquininha.
+  </Step>
+</Steps>
+
+## Bom saber
+
+- Enquanto aparece **Aguardando a maquininha**, você pode desistir em **Cancelar cobrança**.
+  Depois que o cliente começa a pagar, não dá mais para cancelar pelo portal.
+- Se a maquininha não pegar a cobrança em cerca de 2 minutos, ela expira e aparece **A
+  maquininha não respondeu a tempo**. Confira se o aparelho está ligado e conectado.
+- Cada maquininha atende uma cobrança por vez. Se já houver uma em andamento, o portal avisa
+  e não envia outra.
+- Só maquininhas ativas aparecem na lista. Sem nenhuma, aparece **Nenhuma maquininha ativa
+  neste estabelecimento.**
+- Faltou algo? O portal avisa: **Informe o valor da cobrança.**, **Informe o número do
+  pedido.** ou **Selecione a maquininha.**
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Meus terminais" icon="mobile-screen" href="/base-de-conhecimento/maquininhas/meus-terminais">
+    Nomes, operadores e situação das maquininhas.
+  </Card>
+  <Card title="Pedidos da venda" icon="hashtag" href="/base-de-conhecimento/vendas/pedidos-da-venda">
+    Corrija os pedidos depois da venda.
+  </Card>
+</CardGroup>

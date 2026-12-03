@@ -1,0 +1,72 @@
+---
+title: "Quem paga a taxa"
+description: "Consulte, em cada meio de pagamento, se a taxa é absorvida pelo estabelecimento ou repassada ao cliente."
+icon: "percent"
+---
+
+{/* VÍDEO: configuracoes-quem-paga-a-taxa (~2:00). Entra aqui quando for gravado. */}
+
+Em cada venda há uma taxa. Ela pode ser absorvida pelo estabelecimento ou repassada ao cliente.
+Nesta tela você consulta a regra que vale para o link de pagamento e para cada SmartPOS.
+
+## Onde fica
+
+Menu **Configurações** → **Taxas e repasse**.
+
+## As duas regras
+
+| Regra | O que acontece |
+| --- | --- |
+| **Absorve** | A taxa sai do recebimento do estabelecimento. |
+| **Repassa** | O cliente paga a taxa junto. |
+
+## Passo a passo
+
+<Steps>
+  <Step title="Veja a tabela do plano">
+    No topo, **Tabela de taxas do plano** mostra a tabela que vale para o estabelecimento. As taxas
+    de cada linha vêm dela.
+  </Step>
+  <Step title="Confira o link de pagamento">
+    No bloco **Link de pagamento**, cada linha mostra a taxa e quem paga: **Crédito à vista**,
+    **Crédito parcelado**, **Pix QR Code** e **Boleto bancário**. No parcelado, **Varia por
+    parcela** indica que a regra muda conforme o número de parcelas.
+  </Step>
+  <Step title="Confira a SmartPOS">
+    No bloco **SmartPOS**, veja **Débito**, **Crédito à vista** e **Crédito parcelado**. O **Pix QR
+    Code** mostra a tarifa da tabela ou **Gratuito**.
+  </Step>
+  <Step title="Veja as exceções por maquininha">
+    Em **Personalizar repasse por SmartPOS** aparecem só as SmartPOS com regra própria, cada uma com
+    as suas linhas. As demais seguem a regra do estabelecimento.
+  </Step>
+</Steps>
+
+## Bom saber
+
+- A seção é **Somente consulta**: as regras são definidas pela ParceleCart. Para mudar quem paga a
+  taxa em algum canal, fale com o suporte.
+- Nas maquininhas **POS** (S920), quem paga a taxa é definido na própria maquininha, não nesta
+  tela.
+- Ainda não é possível definir uma regra própria para cada link de pagamento: vale a do
+  estabelecimento.
+- Quando a taxa é repassada, o cliente vê o valor dela no checkout: **Valor da taxa** no Pix,
+  **Tarifa bancária** no boleto e a taxa de cada parcela no cartão.
+- A consulta mostra a filial selecionada no topo.
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Estabelecimento e taxas vigentes" icon="building" href="/base-de-conhecimento/minha-conta/estabelecimento-e-taxas-vigentes">
+    As taxas do seu plano em Minha conta.
+  </Card>
+  <Card title="Simulador de vendas" icon="calculator" href="/base-de-conhecimento/minha-conta/simulador-de-vendas">
+    Quanto você recebe em cada forma de pagamento.
+  </Card>
+  <Card title="Meus terminais" icon="mobile-screen" href="/base-de-conhecimento/maquininhas/meus-terminais">
+    As SmartPOS do estabelecimento.
+  </Card>
+  <Card title="Como o pagador paga" icon="credit-card" href="/base-de-conhecimento/cobrancas/como-o-pagador-paga">
+    O que o cliente vê no checkout.
+  </Card>
+</CardGroup>

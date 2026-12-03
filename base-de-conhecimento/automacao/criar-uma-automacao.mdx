@@ -1,0 +1,74 @@
+---
+title: "Criar uma automação"
+description: "Monte uma sequência de mensagens que sai sozinha para o pagador quando uma cobrança é enviada, vence ou é paga."
+icon: "diagram-project"
+---
+
+{/* VÍDEO: automacao-criar-uma-automacao (~2:30). Entra aqui quando for gravado. */}
+
+Uma automação envia e-mail, SMS e WhatsApp em sequência para os seus pagadores, a partir de um
+evento. Use para lembrar do vencimento, cobrar quem atrasou ou agradecer o pagamento, sem enviar
+cada mensagem à mão.
+
+## Onde fica
+
+Menu **Automação** → **Nova automação**.
+
+## Passo a passo
+
+<Steps>
+  <Step title="Escolha o gatilho">
+    Clique em **Nova automação** e preencha o **Nome**. Em **Entrada**, escolha o evento: **Link de
+    pagamento enviado**, **Cobrança vence em N dias**, **Cobrança vencida há N dias** ou
+    **Pagamento confirmado**. Nos eventos com dias, informe **Dias antes do vencimento** ou **Dias
+    depois do vencimento** (de 0 a 60; 0 é o próprio dia do vencimento).
+  </Step>
+  <Step title="Defina saída e reentrada">
+    **Sai do fluxo quando pagar** vem marcado: o pagamento encerra a sequência daquela cobrança. Em
+    **Reentrada**, escolha **Uma vez por contato** (no estabelecimento, uma vez por cobrança) ou
+    **Sempre que voltar** (de novo depois de 30 dias). Clique em **Criar e montar passos**.
+  </Step>
+  <Step title="Monte os passos">
+    Na aba **Passos**, use o **+** para incluir **Enviar notificação** ou **Esperar**. Clique no
+    passo para configurar: no envio, marque os **Canais** e escolha o **Template**; na espera,
+    informe **Quanto tempo** e a **Unidade** (minutos, horas ou dias).
+  </Step>
+  <Step title="Finalize e salve">
+    Marque **Fluxo finalizado** no fim da sequência e clique em **Salvar alterações**.
+  </Step>
+  <Step title="Ative">
+    No detalhe da automação, clique em **Ativar** e confirme. A partir daí, cada novo evento coloca
+    o pagador no fluxo.
+  </Step>
+</Steps>
+
+## Bom saber
+
+- Para ativar, todo envio precisa de um template **Publicado**, com versão em cada canal marcado.
+  Se faltar algo, aparece **Não dá para ativar ainda** com o motivo.
+- Para editar ou excluir, clique antes em **Pausar**. **Retomar** continua de onde cada pessoa
+  parou. Excluir tira do fluxo quem estava no meio; os templates continuam existindo.
+- O detalhe mostra **Total inscritos**, **Em andamento**, **Concluídos**, **Saíram**, a lista de
+  **Contatos inscritos** e os **Envios hoje** por canal.
+- Há um limite diário de envios por canal. Ao atingir, aparece **Limite diário atingido**: as
+  mensagens daquele dia são puladas e o envio volta no dia seguinte.
+- Pagador sem e-mail ou telefone, ou que pediu para não receber, é pulado naquele canal.
+- No WhatsApp, a mensagem precisa estar ligada a um modelo aprovado. Se a ativação recusar o passo
+  de WhatsApp, use um template **Padrão ParceleCart** (ou um clone dele) ou fale com o suporte.
+
+{/* CONFERIR: a API recusa a ativação com "ligue a versão WhatsApp a um template aprovado na Meta"
+quando o provedor é o oficial (ZAPRESPONDER) e só o /admin consegue fazer esse vínculo. O clone
+mantém o vínculo do padrão. Confirmar se o texto de WhatsApp editado no clone é o que sai ou se
+sai o modelo aprovado. Limites padrão do código: 500 e-mails, 100 SMS e 100 WhatsApp por dia,
+trocáveis por variável de ambiente; por isso o artigo não cita números. */}
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Modelos de mensagem" icon="envelope-open-text" href="/base-de-conhecimento/automacao/modelos-de-mensagem">
+    Escreva e publique os templates usados nos passos.
+  </Card>
+  <Card title="Criar uma cobrança" icon="circle-plus" href="/base-de-conhecimento/cobrancas/criar-uma-cobranca">
+    As cobranças que colocam o pagador no fluxo.
+  </Card>
+</CardGroup>

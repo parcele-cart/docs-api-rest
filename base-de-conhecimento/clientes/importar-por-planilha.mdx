@@ -1,0 +1,79 @@
+---
+title: "Importar por planilha"
+description: "Cadastre ou atualize vários clientes de uma vez com uma planilha .xlsx e confira as linhas com erro."
+icon: "file-import"
+---
+
+{/* VÍDEO: clientes-importar-por-planilha (~1:45). Entra aqui quando for gravado. */}
+
+Para trazer muitos clientes de uma vez, por exemplo de outro sistema, use a importação por
+planilha. Ela cadastra os novos e atualiza os que já estão na base.
+
+## Onde fica
+
+Menu **Clientes** → **Importar**.
+
+## Passo a passo
+
+<Steps>
+  <Step title="Baixe o modelo">
+    Clique em **Importar**. Na janela **Importar clientes**, clique em **Baixar planilha de
+    exemplo**.
+  </Step>
+  <Step title="Preencha a planilha">
+    Mantenha o cabeçalho na primeira linha e coloque um cliente por linha. Veja as colunas na
+    tabela abaixo.
+  </Step>
+  <Step title="Escolha a unidade, se pedir">
+    Se você enxerga mais de uma unidade, escolha em **Estabelecimento** para qual delas vão os
+    clientes.
+  </Step>
+  <Step title="Envie o arquivo">
+    Arraste a planilha para a área **Arraste a planilha aqui ou clique para escolher** (ou clique
+    nela e escolha o arquivo). Depois clique em **Importar arquivo**.
+  </Step>
+  <Step title="Acompanhe e confira o resumo">
+    A importação roda em segundo plano e a janela mostra **Importando em segundo plano…** com as
+    linhas já processadas. No fim aparece **Importação concluída** com quantos clientes foram
+    criados, quantos foram atualizados e quantas linhas tiveram erro. Clique em **Fechar**.
+  </Step>
+</Steps>
+
+## Colunas da planilha
+
+| Coluna | Obrigatória | Observação |
+| --- | --- | --- |
+| CPF/CNPJ | Sim | Documento válido |
+| Nome | Sim | Nome ou razão social |
+| E-mail | Não | |
+| Telefone | Não | DDD + número, 10 ou 11 dígitos |
+| CEP | Não | 8 dígitos |
+| Logradouro, Número, Complemento, Bairro | Não | |
+| Cidade | Não | Preencha junto com a UF |
+| UF | Não | Sigla do estado |
+
+## Bom saber
+
+- **Limites:** arquivo .xlsx de até 2 MB e até 5.000 linhas. Fórmulas e macros não são aceitas:
+  cole os valores.
+- **Linhas com erro:** não param as outras. O resumo lista cada uma, no formato "Linha 12: motivo".
+  Corrija só essas linhas e importe de novo.
+- **Arquivo recusado:** quando o problema é o arquivo inteiro (formato errado, tamanho, linhas
+  demais ou falta da coluna **CPF/CNPJ** ou **Nome** no cabeçalho), nada é importado e a janela
+  explica o motivo.
+- CPF ou CNPJ que já existe na base atualiza o cliente, e célula vazia não apaga o que já estava.
+  Por isso importar a mesma planilha duas vezes não duplica ninguém.
+- A planilha baixada em **Exportar** pode voltar aqui sem ajuste.
+- Espere o resumo com a janela aberta: se você fechar antes, a importação continua, mas o resumo
+  das linhas com erro não aparece de novo.
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Cadastrar um cliente" icon="user-plus" href="/base-de-conhecimento/clientes/cadastrar-um-cliente">
+    Cadastre um cliente de cada vez.
+  </Card>
+  <Card title="Histórico do cliente" icon="clock-rotate-left" href="/base-de-conhecimento/clientes/historico-do-cliente">
+    Confira o cadastro e as cobranças de cada cliente.
+  </Card>
+</CardGroup>

@@ -1,0 +1,71 @@
+---
+title: "Grupos de permissão"
+description: "Crie, edite e exclua grupos de permissão e defina o que cada pessoa da equipe vê e pode fazer no portal."
+icon: "user-shield"
+---
+
+{/* VÍDEO: usuarios-e-permissoes-grupos-de-permissao (~2:00). Entra aqui quando for gravado. */}
+
+O grupo de permissão define quais menus a pessoa vê, quais registros aparecem para ela e quais
+ações ela pode fazer. Cada usuário pertence a um grupo.
+
+## Onde fica
+
+Menu **Usuários & Permissões** → **Grupos**.
+
+## Passo a passo
+
+<Steps>
+  <Step title="Crie o grupo">
+    Clique em **Criar novo grupo** e preencha o **Nome do grupo**.
+  </Step>
+  <Step title="Ligue os módulos">
+    Em **Permissões por módulo**, ligue a chave de cada módulo que o grupo pode usar, como
+    **Vendas**, **Cobranças**, **Conciliação** ou **Automação**. Módulo desligado não aparece no
+    menu da pessoa.
+  </Step>
+  <Step title="Escolha o alcance">
+    Nos módulos com **Acesso:**, escolha **Exibir tudo** (todos os registros do estabelecimento),
+    **Exibir somente grupo** (os criados por pessoas do mesmo grupo) ou **Exibir somente usuário**
+    (só os que a própria pessoa criou).
+  </Step>
+  <Step title="Libere as ações">
+    Alguns módulos têm ações com chave própria. Em **Vendas**, **Estornar vendas** permite estornar
+    vendas confirmadas com o código do autenticador. Ela vem desligada.
+  </Step>
+  <Step title="Salve">
+    Clique em **Criar grupo**. Ele já pode ser escolhido ao convidar ou editar um usuário.
+  </Step>
+</Steps>
+
+## Editar ou excluir
+
+- **Editar**: na linha do grupo, clique em **Editar**, mude o nome ou as permissões e clique em
+  **Salvar**.
+- **Excluir**: clique na lixeira **Excluir grupo** e confirme em **Sim, excluir**. Só dá para
+  excluir grupo sem usuários. Com usuários, a lixeira fica desligada ("Grupo com usuários
+  vinculados"); mude antes o grupo dessas pessoas em **Usuários** → **Editar**.
+
+## Bom saber
+
+- A coluna **Permissões** lista os módulos de cada grupo. O número ao lado do ícone de pessoas
+  mostra quantos usuários estão nele.
+- Grupo novo já vem com **Visão Financeira** ligada.
+- Quem não tem **Estornar vendas** não vê o botão de estorno na venda.
+- O menu é montado no login. Depois de mudar um grupo, peça para as pessoas dele saírem e entrarem
+  de novo.
+
+{/* CONFERIR: o menu vem das permissões gravadas na sessão no login (next-auth, sem atualização
+depois), mas a API confere a permissão a cada pedido. Confirmar se o perfil de administrador do
+estabelecimento (papel de sistema, acesso total) aparece na lista de Grupos. */}
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Convidar usuários" icon="user-plus" href="/base-de-conhecimento/usuarios-e-permissoes/convidar-usuarios">
+    Coloque pessoas no grupo pelo convite.
+  </Card>
+  <Card title="Estornar uma venda no cartão" icon="rotate-left" href="/base-de-conhecimento/vendas/estornar-venda-no-cartao">
+    A ação liberada por **Estornar vendas**.
+  </Card>
+</CardGroup>

@@ -1,0 +1,55 @@
+---
+title: "Integração com software house"
+description: "Autorize a software house do cartório a acessar os dados pela API e retire esse acesso quando quiser."
+icon: "plug"
+---
+
+{/* VÍDEO: configuracoes-integracao-com-software-house (~1:15). Entra aqui quando for gravado. */}
+
+A software house é a empresa do sistema do cartório. Quando você a autoriza, ela passa a criar
+cobranças e acompanhar vendas e recebíveis do cartório pela API, sem você repetir nada no portal.
+
+## Onde fica
+
+Menu **Configurações** → **Integração**.
+
+## Passo a passo
+
+<Steps>
+  <Step title="Escolha a software house">
+    Clique no logotipo da software house que atende o cartório. Apenas uma pode ser autorizada.
+  </Step>
+  <Step title="Autorize">
+    Na pergunta **Autorizar** com o nome dela, clique em **Autorizar**. A mensagem **Integração
+    autorizada** confirma: ela já pode acessar os dados do cartório.
+  </Step>
+  <Step title="Retire o acesso, se precisar">
+    No quadro da software house atual, clique em **Retirar acesso** e confirme em **Retirar
+    acesso**.
+  </Step>
+</Steps>
+
+## Bom saber
+
+- Só uma software house fica autorizada por vez. Para trocar, retire o acesso da atual e escolha
+  outra.
+- Ao retirar o acesso, ela deixa de ver os dados na hora e as chaves de API dela param de
+  funcionar. Se você autorizá-la de novo, essas mesmas chaves voltam a funcionar.
+- O selo **Vinculada pela ParceleCart** indica que a ParceleCart fez a autorização em nome do
+  cartório.
+- Se a lista estiver vazia, aparece "Nenhuma software house disponível no momento". Fale com a
+  ParceleCart para saber quem atende a sua região.
+- **Desejo configurar manualmente** mostra as chaves de API do próprio cartório, para quem integra
+  um sistema próprio. Essas chaves não dependem da software house e não são afetadas quando você
+  retira o acesso dela.
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Webhook e registros de API" icon="satellite-dish" href="/base-de-conhecimento/configuracoes/webhook-e-registros-de-api">
+    Avisos automáticos ao sistema e o histórico das chamadas.
+  </Card>
+  <Card title="Primeiros passos do estabelecimento" icon="list-check" href="/base-de-conhecimento/comece-aqui/primeiros-passos">
+    O que configurar no começo.
+  </Card>
+</CardGroup>

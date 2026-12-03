@@ -1,0 +1,48 @@
+---
+title: "A maquininha diz que o app está desatualizado"
+description: "Entenda o que muda quando o app da SmartPOS está numa versão antiga e como resolver."
+icon: "mobile-screen"
+---
+
+O app da SmartPOS recebe versões novas. Algumas funções só funcionam a partir de uma versão mínima.
+Numa versão anterior, a maquininha continua vendendo, mas sem esses recursos.
+
+## Por que acontece
+
+- **O app é anterior à versão 1.0.79.** Abaixo dela, a maquininha não busca a configuração remota
+  feita no portal, como as listas de preço fixo, e segue com a configuração local.
+- **A regra de taxa do parcelado depende da versão.** Regra de quem paga a taxa diferente por faixa
+  de parcelas na SmartPOS também exige a versão 1.0.79 ou superior.
+- **A maquininha ainda não informou a versão.** Nesse caso, o portal não sabe se ela está
+  atualizada.
+
+## Como resolver
+
+1. Abra **Configurações** → **Terminais** e veja a coluna **Versão do app** de cada SmartPOS:
+   - número em verde: versão atualizada;
+   - **não suporta configuração remota**, em vermelho: app desatualizado;
+   - **N.D.**: a maquininha ainda não informou a versão.
+2. Para ver o aviso completo, clique na engrenagem **Configuração remota** da maquininha. Com app
+   antigo, aparece **Versão … não suporta configuração remota**.
+3. Anote a **Série** da maquininha e fale com o suporte para atualizar o app.
+4. Enquanto o app não é atualizado, a maquininha continua vendendo com a configuração que já tem.
+
+{/* CONFERIR: não achei no código do app da maquininha (saturno-smartpos-phoebus) uma mensagem
+"app desatualizado" na tela do aparelho; o artigo se apoia no que o portal mostra (VersionBadge e
+TerminalConfigDrawer) e no MIN_FEE_BY_INSTALLMENT_APP_VERSION da API. Confirmar o texto exato que a
+maquininha exibe e como a atualização é feita (pelo suporte? remota pela Phoebus? pelo próprio
+operador?). */}
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Meus terminais" icon="mobile-screen" href="/base-de-conhecimento/maquininhas/meus-terminais">
+    A lista de maquininhas e a versão do app.
+  </Card>
+  <Card title="Configuração remota" icon="sliders" href="/base-de-conhecimento/maquininhas/configuracao-remota">
+    O que a maquininha recebe do portal.
+  </Card>
+  <Card title="Quem paga a taxa" icon="percent" href="/base-de-conhecimento/configuracoes/quem-paga-a-taxa">
+    As regras de taxa de cada SmartPOS.
+  </Card>
+</CardGroup>

@@ -1,0 +1,54 @@
+---
+title: "O boleto não aparece como pago"
+description: "Entenda o prazo de compensação do boleto e o que fazer quando o pagamento não aparece."
+icon: "barcode"
+---
+
+O pagador diz que pagou o boleto, mas a cobrança continua como **Boleto Pendente** em
+**Cobranças**.
+
+## Por que acontece
+
+- **O boleto ainda está em compensação.** A compensação de boletos não é imediata e pode levar até
+  48 horas úteis para o banco identificar o valor. Enquanto isso, a página de pagamento mostra
+  **Aguardando compensação**.
+- **O pagamento foi feito fora de dia útil.** Fim de semana e feriado não contam no prazo de
+  compensação.
+- **O pagamento ficou agendado.** Boleto agendado só conta quando o banco do pagador debita o valor
+  de fato.
+- **Foi pago outro boleto.** Um boleto antigo ou de outra cobrança não dá baixa nesta.
+
+## Como resolver
+
+1. Abra **Cobranças** e veja o status. **Boleto Pendente** quer dizer que o boleto foi emitido e
+   aguarda o banco.
+2. Conte até 48 horas úteis a partir do pagamento. A confirmação é automática: quando chega, o
+   status muda para **Pago** e a venda aparece em **Vendas** como **Confirmada**.
+3. Peça o comprovante ao pagador e confira valor, data e linha digitável com os da cobrança.
+4. Se o prazo passou e o comprovante bate com a cobrança, fale com o suporte e envie o comprovante.
+
+## Bom saber
+
+- Boleto pago não tem estorno pela ParceleCart. Para devolver o valor, o estabelecimento faz uma
+  transferência ao pagador.
+
+{/* CONFERIR: "até 48 horas úteis" é o texto da página do pagador (BoletoPendingView). Os itens
+sobre fim de semana, agendamento e boleto errado são regras bancárias gerais, não vêm do código.
+Confirmar se cabem. */}
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Enviar e acompanhar" icon="paper-plane" href="/base-de-conhecimento/cobrancas/enviar-e-acompanhar">
+    Os status da cobrança.
+  </Card>
+  <Card title="Como o pagador paga" icon="credit-card" href="/base-de-conhecimento/cobrancas/como-o-pagador-paga">
+    O que o pagador vê ao gerar o boleto.
+  </Card>
+  <Card title="Devolver boleto ou Pix" icon="money-bill-transfer" href="/base-de-conhecimento/vendas/devolver-boleto-ou-pix">
+    Como devolver o valor de um boleto pago.
+  </Card>
+  <Card title="O Pix não foi confirmado" icon="qrcode" href="/base-de-conhecimento/perguntas-frequentes/pix-nao-confirmado">
+    Quando o pagamento foi feito com Pix.
+  </Card>
+</CardGroup>

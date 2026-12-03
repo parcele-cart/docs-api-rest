@@ -1,0 +1,70 @@
+---
+title: "Bloquear e resetar 2FA"
+description: "Tire o acesso de alguém da equipe ou desligue o 2FA de quem perdeu o aplicativo autenticador."
+icon: "user-lock"
+---
+
+{/* VÍDEO: usuarios-e-permissoes-bloquear-e-resetar-2fa (~1:15). Entra aqui quando for gravado. */}
+
+Bloqueie um usuário quando a pessoa não deve mais entrar no portal. Resete o 2FA quando ela perdeu
+o celular ou o aplicativo autenticador e não consegue concluir o login.
+
+## Onde fica
+
+Menu **Usuários & Permissões** → **Usuários**, coluna **Ações** da pessoa.
+
+## Passo a passo
+
+<Steps>
+  <Step title="Bloquear">
+    Clique em **Bloquear usuário** e confirme em **Sim, bloquear**. A pessoa perde o acesso ao
+    portal até ser desbloqueada.
+  </Step>
+  <Step title="Desbloquear">
+    Na linha de um usuário **Bloqueado**, clique em **Desbloquear usuário** e confirme em **Sim,
+    desbloquear**.
+  </Step>
+  <Step title="Resetar o 2FA">
+    Na linha de quem está com **2FA ativo**, clique em **Resetar 2FA**. Em **Seu código de
+    verificação**, digite o código atual do **seu** aplicativo autenticador e clique em **Resetar
+    2FA**.
+  </Step>
+</Steps>
+
+<Warning>
+Use o reset só quando a pessoa perdeu o acesso ao aplicativo autenticador e você confirmou o pedido
+por outro canal.
+</Warning>
+
+## O que muda depois do reset
+
+- O 2FA da pessoa é desligado, junto com os códigos de recuperação e os dispositivos confiáveis.
+- No próximo login ela entra só com a senha e recebe o convite para configurar o 2FA de novo.
+- Ela recebe um e-mail avisando do reset. Se o e-mail não sair, o portal avisa: combine com ela por
+  outro canal.
+- Sessões já abertas continuam valendo.
+
+## Bom saber
+
+- Ninguém bloqueia nem reseta o 2FA de si mesmo. Para o seu 2FA, peça a outra pessoa que administra
+  os usuários.
+- **Resetar 2FA** só aparece se você tiver a verificação em duas etapas ativa. Sem ela, o portal
+  pede que você a ative em **Meus dados**.
+- Códigos de recuperação não valem para o reset. Código errado conta tentativa: depois de 5 erros, a
+  validação fica bloqueada por 15 minutos.
+- Dá para bloquear usuários **Ativo** e **Pendente**. Convite de usuário bloqueado não pode ser
+  reenviado.
+
+{/* CONFERIR: o bloqueio só inverte isBlocked no usuário (toggleUserStatusAsync). Confirmar se uma
+sessão já aberta cai na hora ou só no próximo login/renovação do token. */}
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Verificação em duas etapas" icon="shield-halved" href="/base-de-conhecimento/comece-aqui/verificacao-em-duas-etapas">
+    Como ativar o seu 2FA.
+  </Card>
+  <Card title="Convidar usuários" icon="user-plus" href="/base-de-conhecimento/usuarios-e-permissoes/convidar-usuarios">
+    Convites, status e reenvio.
+  </Card>
+</CardGroup>

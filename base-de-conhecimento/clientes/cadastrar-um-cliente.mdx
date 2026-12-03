@@ -1,0 +1,77 @@
+---
+title: "Cadastrar um cliente"
+description: "Cadastre à mão um cliente na Base de Clientes pelo CPF ou CNPJ, com contato e endereço."
+icon: "user-plus"
+---
+
+{/* VÍDEO: clientes-cadastrar-um-cliente (~1:15). Entra aqui quando for gravado. */}
+
+A Base de Clientes reúne quem paga o cartório, pelo CPF ou CNPJ. O cliente entra sozinho a partir das
+cobranças com CPF ou CNPJ do pagador (links, boletos e Pix), e você também pode cadastrar à mão,
+por exemplo antes da primeira cobrança.
+
+## Onde fica
+
+Menu **Clientes** → **Novo cliente**.
+
+## Passo a passo
+
+<Steps>
+  <Step title="Abra o cadastro">
+    Na tela **Base de Clientes**, clique em **Novo cliente**.
+  </Step>
+  <Step title="Escolha a unidade, se pedir">
+    Se você enxerga mais de uma unidade do cartório, aparece o campo **Estabelecimento**. Escolha a
+    unidade do cliente.
+  </Step>
+  <Step title="Preencha os dados do cliente">
+    **CPF/CNPJ** e **Nome** são obrigatórios. **E-mail** e **Telefone** (DDD + número) são
+    opcionais.
+  </Step>
+  <Step title="Informe o endereço (opcional)">
+    Digite o **CEP**: quando ele é encontrado, o portal preenche **Rua**, **Bairro**, **UF** e
+    **Cidade**. Complete **Número** e **Complemento**.
+  </Step>
+  <Step title="Salve">
+    Clique em **Salvar cliente**. O aviso **Cliente cadastrado** confirma, e o cliente aparece na
+    lista como **NOVO** até a primeira cobrança.
+  </Step>
+</Steps>
+
+## Bom saber
+
+- CPF ou CNPJ que já está na base não duplica: os campos preenchidos atualizam o cliente e campo
+  vazio não apaga nada. Nesse caso aparece **Cliente já existia, dados atualizados**. Use isso
+  também para corrigir os dados de um cliente.
+- Os botões **Novo cliente** e **Importar** só aparecem para quem pode cadastrar. Quem enxerga
+  apenas os próprios clientes não vê esses botões.
+- Para achar um cliente, use **Buscar por nome, CPF/CNPJ ou e-mail…**. **Exportar** baixa a lista
+  filtrada em planilha.
+
+O status de cada cliente é calculado pelo portal:
+
+| Status | Quando aparece |
+| --- | --- |
+| **VIP** | Acima de R$ 40 mil pagos |
+| **ATIVO** | Pagou em até 90 dias |
+| **PENDENTE** | Tem cobrança em aberto |
+| **INATIVO** | Sem pagar há mais de 90 dias |
+| **NOVO** | Ainda sem cobrança |
+| **BLACKLIST** | Bloqueado pelo cartório |
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Importar por planilha" icon="file-import" href="/base-de-conhecimento/clientes/importar-por-planilha">
+    Cadastre ou atualize vários clientes de uma vez.
+  </Card>
+  <Card title="Histórico do cliente" icon="clock-rotate-left" href="/base-de-conhecimento/clientes/historico-do-cliente">
+    Cobranças, linha do tempo e notas de cada cliente.
+  </Card>
+  <Card title="Criar uma cobrança" icon="circle-plus" href="/base-de-conhecimento/cobrancas/criar-uma-cobranca">
+    Vincule o cliente a uma nova cobrança.
+  </Card>
+  <Card title="Grupos de permissão" icon="users" href="/base-de-conhecimento/usuarios-e-permissoes/grupos-de-permissao">
+    Quem pode ver e cadastrar clientes.
+  </Card>
+</CardGroup>

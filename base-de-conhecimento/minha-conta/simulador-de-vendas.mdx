@@ -1,0 +1,63 @@
+---
+title: "Simulador de vendas"
+description: "Simule as parcelas de um pagamento no cartão de crédito e compartilhe o resultado com o cliente."
+icon: "calculator"
+---
+
+{/* VÍDEO: minha-conta-simulador-de-vendas (~1:15). Entra aqui quando for gravado. */}
+
+O simulador mostra, para um valor, todas as opções de parcelamento no cartão de crédito, com juros e CET. Use no balcão para o cliente escolher como pagar as custas.
+
+{/* CONFERIR: o simulador consulta uma tabela de taxas pelo título (padrão "CUSTAS E EMOLUMENTOS",
+consultPaymentFeeByTitle), e não as Taxas vigentes do estabelecimento. Confirmar se os valores
+batem com as taxas do cartório antes de gravar. */}
+
+## Onde fica
+
+Menu do usuário → **Ferramentas** → **Simulador de vendas**. O simulador abre numa nova aba. Também dá para abrir por **Meus dados**, no grupo **Ferramentas**.
+
+## Passo a passo
+
+<Steps>
+  <Step title="Informe o valor">
+    Digite o valor em **Valor do pagamento** ou clique num atalho: **100**, **500**, **1 mil** ou
+    **5 mil**. As parcelas aparecem na hora.
+  </Step>
+  <Step title="Compare as opções">
+    Em **Cartões**, cada opção mostra o valor da parcela, **Total a pagar**, **Juros**, **CET mês**
+    e **CET ano**. Em **Tabela**, as mesmas informações ficam lado a lado.
+  </Step>
+  <Step title="Imprima ou salve">
+    Clique em **Imprimir** ou em **Salvar PDF** para entregar a simulação ao cliente.
+  </Step>
+  <Step title="Ou compartilhe">
+    Clique em **Compartilhar** e escolha **WhatsApp** ou **Copiar link**. O link abre com o mesmo
+    valor e as mesmas condições.
+  </Step>
+</Steps>
+
+## Bom saber
+
+- A simulação vale só para cartão de crédito e já inclui os juros no total que o cliente paga.
+- O valor máximo é R$ 1.000.000,00. Acima disso, aparece **Valor acima do limite**.
+- Quem recebe o link não precisa de cadastro nem de login para ver a simulação.
+- O **X** ao lado dos atalhos limpa o valor.
+- A simulação é sem compromisso: as parcelas podem ter arredondamento de centavos e a aprovação
+  depende da emissora do cartão.
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Estabelecimento e taxas vigentes" icon="building" href="/base-de-conhecimento/minha-conta/estabelecimento-e-taxas-vigentes">
+    As taxas aplicadas ao cartório.
+  </Card>
+  <Card title="Quem paga a taxa" icon="percent" href="/base-de-conhecimento/configuracoes/quem-paga-a-taxa">
+    Repasse da taxa ao pagador.
+  </Card>
+  <Card title="Criar uma cobrança" icon="link" href="/base-de-conhecimento/cobrancas/criar-uma-cobranca">
+    Gere o link de pagamento.
+  </Card>
+  <Card title="Cobrar pela maquininha" icon="cash-register" href="/base-de-conhecimento/vendas/cobrar-pela-maquininha">
+    Passe o cartão no balcão.
+  </Card>
+</CardGroup>

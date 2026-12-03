@@ -1,0 +1,72 @@
+---
+title: "Como funciona"
+description: "Gere um link para o contribuinte parcelar no cartão de crédito o boleto de um imposto."
+icon: "file-invoice-dollar"
+---
+
+{/* VÍDEO: pagamento-de-impostos-como-funciona (~2:00). Entra aqui quando for gravado. */}
+
+Com o Pagamento de impostos, o contribuinte parcela no cartão de crédito o boleto de um imposto.
+Você informa o boleto e os dados de quem vai pagar, e o portal gera um link de pagamento para enviar
+a ele. O parcelamento é processado pela Quita+.
+
+## Onde fica
+
+Menu **Pagamento de impostos** → **Novo parcelamento**.
+
+## Passo a passo
+
+<Steps>
+  <Step title="Abra o formulário">
+    Clique em **Novo parcelamento**. Abre o painel **+ Novo parcelamento de imposto**.
+  </Step>
+  <Step title="Consulte o boleto">
+    Em **Linha digitável**, cole a linha digitável ou o código de barras. Com todos os dígitos, o
+    portal consulta o boleto sozinho (**Pesquisando boleto…**). Se preferir, clique na lupa
+    **Consultar boleto**. Confira o **Valor** e o **Vencimento** que aparecem.
+  </Step>
+  <Step title="Preencha o pagador">
+    Com o boleto encontrado, aparecem os campos do pagador. Informe **CPF ou CNPJ**, **Nome**,
+    **E-mail** e **Telefone**. Se o documento já é conhecido,
+    nome e e-mail se preenchem sozinhos e aparece o aviso **Cliente encontrado**.
+  </Step>
+  <Step title="Descreva o parcelamento">
+    Em **Descrição**, diga do que se trata (por exemplo, qual imposto). São até 255 caracteres.
+  </Step>
+  <Step title="Gere o link">
+    Clique em **Gerar parcelamento de imposto**. Na tela **Parcelamento criado!**, clique em
+    **Copiar link** ao lado do **Link de pagamento** e envie ao contribuinte. Depois clique em
+    **Fechar**.
+  </Step>
+  <Step title="O contribuinte paga">
+    Ele abre o link, escolhe em quantas vezes parcelar no cartão de crédito e paga. Quando a
+    Quita+ confirma, o parcelamento passa para **Pago** na lista.
+  </Step>
+</Steps>
+
+## Bom saber
+
+{/* CONFERIR: a página de pagamento é da Quita+ e não está no código do portal. Confirmar o que o contribuinte vê lá (parcelas, taxas, comprovante por e-mail) antes de detalhar. */}
+
+- Os campos do pagador só aparecem depois que o boleto é encontrado, e todos são obrigatórios.
+- Só é possível parcelar boleto com vencimento a partir de hoje. Boleto vencido mostra **Boleto
+  vencido**.
+- Boleto que vence hoje só pode ser processado até as 18:00. Depois disso aparece **Horário limite
+  ultrapassado**.
+- Boleto sem data de vencimento não pode ser parcelado.
+- Se aparecer **Este boleto ainda não pode ser parcelado. Fale com o suporte.**, o boleto não foi
+  liberado para parcelamento.
+- O link fica disponível até o vencimento do boleto.
+- Quem vê a tela e quais parcelamentos aparecem depende da sua permissão no módulo **Pagamento de
+  impostos**.
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Acompanhar e comprovantes" icon="receipt" href="/base-de-conhecimento/pagamento-de-impostos/acompanhar-e-comprovantes">
+    Status, reenvio do link, comprovante e cancelamento.
+  </Card>
+  <Card title="Grupos de permissão" icon="users" href="/base-de-conhecimento/usuarios-e-permissoes/grupos-de-permissao">
+    Quem pode ver os parcelamentos.
+  </Card>
+</CardGroup>

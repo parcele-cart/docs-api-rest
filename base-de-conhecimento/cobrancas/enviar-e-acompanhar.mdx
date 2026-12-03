@@ -1,0 +1,76 @@
+---
+title: "Enviar e acompanhar"
+description: "Envie o link da cobrança por e-mail ou WhatsApp, copie o link e acompanhe o status de cada cobrança."
+icon: "paper-plane"
+---
+
+{/* VÍDEO: cobrancas-enviar-e-acompanhar (~1:30). Entra aqui quando for gravado. */}
+
+Depois de criar a cobrança, mande o link ao cliente e acompanhe na lista se ele já pagou.
+
+## Onde fica
+
+Menu **Cobranças** → coluna **Compartilhe** (WhatsApp, e-mail e QR Code) e coluna **Ações**
+(copiar e abrir o link).
+
+## Passo a passo
+
+<Steps>
+  <Step title="Encontre a cobrança">
+    A lista começa nos últimos 3 meses. Use **Buscar por pedido…** ou os filtros **Status**,
+    **Período** e **Tipo de data**.
+  </Step>
+  <Step title="Envie por e-mail">
+    Na coluna **Compartilhe**, clique em **Enviar por e-mail**. Em **Para**, digite o e-mail do
+    cliente e tecle Enter (dá para incluir mais de um). Em **CC (cópia)**, inclua quem deve receber
+    uma cópia. Se quiser, escreva uma mensagem em **Informação adicional**: o link vai logo abaixo
+    dela. Clique em **Enviar**.
+  </Step>
+  <Step title="Ou envie por WhatsApp">
+    Clique em **Enviar por WhatsApp**, informe o celular com DDD em **Para** e confira a
+    **Mensagem**, que já vem com o link. Ao clicar em **Enviar**, o WhatsApp abre em outra aba com
+    a mensagem pronta para você mandar.
+  </Step>
+  <Step title="Ou copie o link">
+    Na coluna **Ações**, clique em **Copiar link** e cole onde preferir. No balcão, use **Exibir QR
+    Code**: o cliente aponta a câmera do celular e abre o link.
+  </Step>
+  <Step title="Acompanhe o status">
+    Confira a coluna **Status**. Para recarregar a lista, clique em **Atualizar dados**.
+  </Step>
+</Steps>
+
+## O que cada status quer dizer
+
+| Status | O que significa |
+| --- | --- |
+| **Pendente** | O link está aberto, esperando o pagamento. Se o vencimento já passou, aparece "Venceu em" logo abaixo. |
+| **Processando** | O pagamento foi feito e aguarda confirmação. |
+| **Boleto Pendente** | O cliente gerou o boleto, que aguarda a compensação bancária. |
+| **Pago** | Pagamento confirmado. A data e a hora aparecem abaixo do status. |
+| **Expirado** | A data de expiração passou sem pagamento. |
+| **Cancelado** | O cartório cancelou o link. |
+| **Estornada** | O pagamento foi estornado. |
+
+## Bom saber
+
+- O envio por e-mail só funciona com a cobrança **Pendente**. O assunto traz o nome do
+  estabelecimento, o vencimento e o valor.
+- **Copiar link** e **Abrir link de pagamento** ficam indisponíveis para cobranças **Expirado**,
+  **Cancelado** e **Estornada**.
+- Os cards do topo (**Cobranças no período**, **Taxa de conversão** e **Receita pendente**)
+  somam todo o período filtrado, não só a página que aparece na tela.
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Como o pagador paga" icon="credit-card" href="/base-de-conhecimento/cobrancas/como-o-pagador-paga">
+    O que o cliente vê ao abrir o link.
+  </Card>
+  <Card title="Anotações, comprovante e cancelamento" icon="note-sticky" href="/base-de-conhecimento/cobrancas/anotacoes-comprovante-e-cancelamento">
+    Registre contatos, veja o comprovante e cancele links.
+  </Card>
+  <Card title="Envio de e-mail" icon="envelope" href="/base-de-conhecimento/configuracoes/envio-de-email">
+    Configure o e-mail que sai em nome do cartório.
+  </Card>
+</CardGroup>

@@ -1,0 +1,67 @@
+---
+title: "Detalhamento e exportação"
+description: "Abra cada dia da agenda até as vendas que o compõem e exporte os recebíveis em planilha ou PDF."
+icon: "file-export"
+---
+
+{/* VÍDEO: recebiveis-detalhamento-e-exportacao (~1:30). Entra aqui quando for gravado. */}
+
+{/* CONFERIR: o "Relatório Recebíveis" (PDF por período) não leva o filtro de maquininha, enquanto a planilha e as exportações por dia levam. Confirmar se é intencional. */}
+
+Cada dia da agenda pode ser aberto até as vendas que formam o valor. Você também pode baixar
+os recebíveis de um dia ou de um período, em planilha ou em PDF.
+
+## Onde fica
+
+Menu **Conciliação** → visão **Tabela**. No **Calendário**, use **Ver detalhes** no card do dia.
+
+## Passo a passo
+
+<Steps>
+  <Step title="Expanda o dia">
+    Na coluna **Ações**, clique na seta (**Expandir dia**). O dia se abre por forma de
+    pagamento: **Débito**, **Crédito à vista**, **Crédito parcelado**, **PIX** e **Boleto**,
+    cada uma com a quantidade de transações e o valor líquido. Quem vê mais de uma unidade
+    encontra antes o nível do estabelecimento, com o CNPJ.
+  </Step>
+  <Step title="Veja as transações">
+    Clique numa forma de pagamento para listar as vendas: data e hora, número da transação,
+    pedidos (**Pedido 123**) e valor líquido. Se houver muitas, use **Carregar mais**.
+  </Step>
+  <Step title="Exporte um dia">
+    Ainda em **Ações**, **Exportar dia (XLSX)** baixa a planilha do dia. **Exportar dia (PDF)**
+    gera um relatório com o resumo por bandeira e forma de pagamento e a lista das vendas, com
+    valor da venda, valor do recebível e pedidos.
+  </Step>
+  <Step title="Exporte um período em planilha">
+    No topo, clique em **Exportar relatório**. Escolha a **Data inicial** e a **Data final** e
+    clique em **Exportar**. A planilha traz os recebíveis de todas as formas de pagamento, pela
+    data do recebível.
+  </Step>
+  <Step title="Gere o relatório em PDF">
+    **Relatório Recebíveis** abre a mesma escolha de datas e gera um PDF com os recebíveis por
+    estabelecimento e forma de pagamento.
+  </Step>
+</Steps>
+
+## Bom saber
+
+- As datas da exportação vêm preenchidas com o recorte da tela, limitado a hoje. O período pode
+  ter no máximo 366 dias, e datas futuras não são aceitas.
+- **Exportar relatório** e as exportações por dia respeitam a maquininha escolhida em **Todos os
+  terminais**.
+- Sem recebíveis nas datas escolhidas, o PDF avisa **Nenhum recebível encontrado no período
+  escolhido.**
+- O download começa sozinho. Aparece **Relatório de recebíveis exportado** ou **Recebíveis do
+  dia exportados**.
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Agenda de recebíveis" icon="calendar-days" href="/base-de-conhecimento/recebiveis/agenda-de-recebiveis">
+    Mês, período, calendário e filtros.
+  </Card>
+  <Card title="Conciliação" icon="scale-balanced" href="/base-de-conhecimento/recebiveis/conciliacao">
+    Use o detalhamento para fechar o dia.
+  </Card>
+</CardGroup>
