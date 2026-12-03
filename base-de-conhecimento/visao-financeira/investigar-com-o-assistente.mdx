@@ -1,0 +1,78 @@
+---
+title: "Investigar com o assistente"
+description: "Procure uma venda ou cobrança pelo pedido, NSU ou pagador e receba o resumo do Assistente AI."
+icon: "magnifying-glass"
+---
+
+{/* VÍDEO: visao-financeira-investigar-com-o-assistente (~1:30). Entra aqui quando for gravado. */}
+
+A **Investigação Rápida** acha uma transação sem você montar filtros. Você digita o que tem em mãos; o portal filtra as últimas transações e pede ao **Assistente AI** para investigar.
+
+## Onde fica
+
+- Menu **Visão financeira** → card **Investigação Rápida**.
+- Na barra superior, em qualquer tela, o campo **Pedido, NSU ou pagador…**. Em telas menores, ele
+  vira um botão com a lupa.
+
+## Passo a passo
+
+<Steps>
+  <Step title="Digite o termo">
+    No campo **Pedido, NSU ou pagador…**, digite o número do pedido, o NSU ou o nome de quem pagou.
+  </Step>
+  <Step title="Clique na lupa">
+    Clique no botão verde **Investigar com o assistente** ou aperte Enter.
+  </Step>
+  <Step title="Veja a tabela filtrada">
+    Na Visão financeira, a tabela **Últimas Transações** mostra **filtrando por** e o termo. A busca
+    olha pedido, NSU, pagador, portador do cartão e número de autorização, dentro do período
+    escolhido.
+  </Step>
+  <Step title="Leia a resposta do assistente">
+    O painel **Assistente AI** abre ao lado com a pergunta já enviada. Ele procura nas vendas e nas
+    cobranças e responde com status, valor cobrado, forma de pagamento, data e, quando houver, o
+    comprovante.
+  </Step>
+</Steps>
+
+{/* CONFERIR: as consultas do assistente (saturno-api, assistant-tools.service.ts) filtram vendas e
+cobranças só pelo número do pedido ou referência; não há filtro por NSU nem por nome do pagador.
+A tabela Últimas Transações busca nesses campos, mas o assistente pode não achar por NSU ou
+pagador. */}
+
+## O que o assistente responde
+
+- Até 10 resultados por consulta, com valor cobrado, valor líquido, status e data prevista de
+  recebimento.
+- A resposta pode trazer o link do detalhe e **Ver na tela**, que abre **Vendas** ou **Cobranças**
+  já filtrada.
+- Só aparece o que você já veria nas telas de Vendas e Cobranças com as suas permissões.
+- Pelo número do pedido, sem período, a busca cobre o último ano.
+
+## Bom saber
+
+- Você pode continuar a conversa no campo **Escreva sua mensagem…**.
+- A conversa fica guardada enquanto a aba estiver aberta. **Nova conversa** começa do zero, e sair
+  do portal apaga o histórico.
+- Fora da Visão financeira, a busca do topo só abre o assistente.
+- Há um limite diário de perguntas por pessoa. Ao atingir, aparece **Você atingiu o limite diário
+  do assistente.**
+- O assistente está em **Beta**. Se ele não responder, fale com o time pelo **Iniciar conversa**,
+  no menu lateral.
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Os números do painel" icon="chart-line" href="/base-de-conhecimento/visao-financeira/numeros-do-painel">
+    Os indicadores da Visão financeira.
+  </Card>
+  <Card title="Encontrar uma venda" icon="receipt" href="/base-de-conhecimento/vendas/encontrar-uma-venda">
+    Filtros completos na tela de Vendas.
+  </Card>
+  <Card title="Detalhe e comprovante" icon="file-invoice" href="/base-de-conhecimento/vendas/detalhe-e-comprovante">
+    Tudo sobre uma venda e o comprovante.
+  </Card>
+  <Card title="Enviar e acompanhar" icon="paper-plane" href="/base-de-conhecimento/cobrancas/enviar-e-acompanhar">
+    Status das cobranças.
+  </Card>
+</CardGroup>

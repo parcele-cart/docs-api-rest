@@ -1,0 +1,70 @@
+---
+title: "Configuração remota"
+description: "Ajuste pelo portal as opções das SmartPOS e crie listas de preço fixo para o operador escolher o valor."
+icon: "sliders"
+---
+
+{/* VÍDEO: maquininhas-configuracao-remota (~2:00). Entra aqui quando for gravado. */}
+
+A configuração remota muda opções das SmartPOS sem mexer no aparelho: preço fixo, assinatura
+no comprovante e formato do número do pedido. O ajuste vale para todas as maquininhas do
+cartório, e você pode abrir exceções para uma maquininha específica.
+
+## Onde fica
+
+Menu **Configurações** → **Terminais** → aba **SmartPOS Configurações**. Para uma maquininha só:
+aba **Terminais** → engrenagem (**Configuração remota**).
+
+## Passo a passo
+
+<Steps>
+  <Step title="Ajuste o padrão do cartório">
+    Na aba **SmartPOS Configurações**, em **Você ajusta**, ligue ou desligue **Ativar recurso de
+    preço fixo?**, **Exibir assinatura no comprovante do estabelecimento?** e **Aceitar somente
+    números no número do pedido?**. Clique em **Salvar alterações**.
+  </Step>
+  <Step title="Crie uma lista de preço fixo">
+    Em **Listas de preço fixo**, clique em **Nova lista**. Dê um **Nome da lista** (por exemplo,
+    Certidões) e inclua os valores, cada um com descrição opcional, na ordem em que vão aparecer
+    na maquininha. Use **Adicionar valor** e as setas para reordenar. Clique em **Salvar lista**.
+  </Step>
+  <Step title="Vincule a lista à maquininha">
+    Na aba **Terminais**, clique na engrenagem da SmartPOS. Em **Lista vinculada**, escolha a
+    lista e clique em **Salvar**. Cada maquininha usa uma lista.
+  </Step>
+  <Step title="Abra exceções, se precisar">
+    No mesmo painel, em **Configuração**, mude uma opção só para aquela maquininha. A etiqueta
+    mostra de onde vem cada valor: **Padrão geral**, **SmartPOS Configurações** ou **Exceção
+    desta maquininha**. **Voltar ao padrão** desfaz a exceção.
+  </Step>
+  <Step title="Aplique na maquininha">
+    A maquininha aplica a nova configuração automaticamente após a próxima venda. Para aplicar
+    agora, desligue e ligue o equipamento. No painel, **Configuração** mostra **Atualizada** ou
+    **Aguardando aplicar**.
+  </Step>
+</Steps>
+
+## Bom saber
+
+- A lista só aparece na maquininha com **Ativar recurso de preço fixo?** ligado. Se estiver
+  desligado, o painel avisa **A lista não aparece nesta maquininha**.
+- As opções em **Definidas pela ParceleCart**, como débito, crédito, Pix e impressão
+  automática, só a ParceleCart ajusta.
+- App desatualizado: a configuração remota funciona a partir da versão 1.0.79 do app. Abaixo
+  disso, **Versão do app** mostra **não suporta configuração remota**, e a maquininha segue com a
+  configuração local até ser atualizada. **N.D.** (ou **Versão desconhecida**) quer dizer que ela
+  ainda não informou a versão.
+- Listas com a etiqueta **Importada da maquininha** vieram do próprio aparelho. Ao excluir uma
+  lista, as maquininhas vinculadas a ela ficam sem lista de preço fixo.
+- A engrenagem aparece só nas SmartPOS; a POS não tem configuração remota.
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Meus terminais" icon="mobile-screen" href="/base-de-conhecimento/maquininhas/meus-terminais">
+    A lista de maquininhas do cartório.
+  </Card>
+  <Card title="Maquininha com app desatualizado" icon="circle-question" href="/base-de-conhecimento/perguntas-frequentes/maquininha-app-desatualizado">
+    O que fazer quando a versão não suporta.
+  </Card>
+</CardGroup>

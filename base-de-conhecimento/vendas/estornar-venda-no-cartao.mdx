@@ -1,0 +1,72 @@
+---
+title: "Estornar uma venda no cartão"
+description: "Devolva ao cartão do cliente o valor total de uma venda no crédito paga por cobrança."
+icon: "rotate-left"
+---
+
+{/* VÍDEO: vendas-estornar-venda-no-cartao (~2:00). Entra aqui quando for gravado. */}
+
+O estorno devolve ao cartão do cliente o valor total de uma venda no crédito. Pelo portal, ele
+vale para vendas pagas por cobrança (tipo LINK), à vista ou parceladas.
+
+## Onde fica
+
+Menu **Vendas** → detalhe da venda → **Estornar**.
+
+## Passo a passo
+
+<Steps>
+  <Step title="Abra a venda">
+    Abra o detalhe pelo **+** da coluna **Ações**. A venda precisa estar **Confirmada**, ser do
+    tipo **LINK** e ter sido paga em **Crédito à vista** ou **Crédito parcelado**.
+  </Step>
+  <Step title="Clique em Estornar">
+    O botão fica no fim do detalhe. Abre a janela **Estornar venda**, com o **Valor do
+    estorno** (sempre o valor total), a forma de pagamento, a **Data da venda** e a
+    **Devolução para**: **Cartão do cliente**.
+  </Step>
+  <Step title="Informe o motivo">
+    Em **Motivo**, escolha **Cliente desistiu do serviço**, **Cobrança em duplicidade**,
+    **Valor cobrado errado**, **Serviço não prestado** ou **Outro motivo**. Em **Descreva o
+    motivo**, escreva o que aconteceu, de 10 a 500 caracteres.
+  </Step>
+  <Step title="Confirme com o seu código">
+    Em **Seu código de verificação**, digite o código que aparece agora no **seu** aplicativo
+    autenticador. Códigos de recuperação não valem aqui.
+  </Step>
+  <Step title="Estorne">
+    Clique em **Estornar R$ …**. Aparece **Estorno solicitado**, e em instantes a venda passa
+    a constar como **Estornada**.
+  </Step>
+</Steps>
+
+<Warning>
+  O estorno não pode ser desfeito. Confira a venda e o valor antes de confirmar.
+</Warning>
+
+## Bom saber
+
+- Prazo: até 90 dias da data da venda. Depois disso aparece **O prazo para estornar esta venda
+  (90 dias da data da venda) já passou.**
+- Só existe estorno do valor total, nunca parcial.
+- É preciso ter a [verificação em duas etapas](/base-de-conhecimento/comece-aqui/verificacao-em-duas-etapas)
+  ativa. Sem ela, a janela mostra **Ative a verificação em duas etapas** e o caminho para
+  **Meus dados**.
+- Código errado conta tentativa, como no login: depois de 5 erros, a verificação fica
+  bloqueada por 15 minutos.
+- O botão **Estornar** só aparece para quem tem **Estornar vendas** no grupo de permissão. Em
+  grupos criados pelo cartório essa opção vem desmarcada.
+- Venda no cartão feita na maquininha não é estornada pelo portal: o botão abre um aviso, e o
+  estorno é feito somente no terminal de origem.
+- O prazo para o valor aparecer na fatura do cliente depende do banco emissor do cartão.
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Devolver boleto ou Pix" icon="money-bill-transfer" href="/base-de-conhecimento/vendas/devolver-boleto-ou-pix">
+    O caminho de devolução de cada forma de pagamento.
+  </Card>
+  <Card title="Estorno recusado" icon="circle-question" href="/base-de-conhecimento/perguntas-frequentes/estorno-recusado">
+    O que fazer quando o portal não aceita o estorno.
+  </Card>
+</CardGroup>

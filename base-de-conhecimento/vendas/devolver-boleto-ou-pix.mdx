@@ -1,0 +1,80 @@
+---
+title: "Devolver boleto ou Pix"
+description: "Saiba como devolver ao pagador o valor de um boleto ou de um Pix."
+icon: "money-bill-transfer"
+---
+
+{/* VÍDEO: vendas-devolver-boleto-ou-pix (~1:30). Entra aqui quando for gravado. */}
+
+{/* CONFERIR: a devolução Pix da venda por cobrança está no código (portal e API da release/v2), só para Pix recebido no Itaú ou no Santander. Confirmar se já foi validada em produção antes de publicar este trecho. */}
+
+Cada forma de pagamento tem o seu caminho de devolução. O Pix pago por cobrança volta pelo
+próprio portal; o boleto e o Pix feito na maquininha, não. Em todos os casos, comece pelo botão
+**Estornar** no detalhe da venda.
+
+## Onde fica
+
+Menu **Vendas** → detalhe da venda → **Estornar**.
+
+## Passo a passo
+
+### Pix pago por cobrança
+
+<Steps>
+  <Step title="Abra a devolução">
+    No detalhe de uma venda **Confirmada** do tipo **LINK**, paga com Pix ou com BolePix pago
+    via Pix, clique em **Estornar**. Abre a janela **Devolução Pix**, com o **Valor da
+    devolução** (sempre o total) e para quem o dinheiro volta.
+  </Step>
+  <Step title="Informe o motivo">
+    Escolha o **Motivo** da lista e, em **Descreva o motivo**, escreva de 10 a 500 caracteres.
+  </Step>
+  <Step title="Confirme e devolva">
+    Digite o código atual do seu aplicativo autenticador em **Seu código de verificação** e
+    clique em **Devolver R$ …**. Aparece **Devolução em processamento** (ou **Devolução
+    concluída**, se o banco confirmar na hora): o banco devolve pelo próprio Pix, em geral em
+    poucos minutos, e a venda passa a constar como estornada quando ele confirmar.
+  </Step>
+</Steps>
+
+### Boleto pago
+
+O portal avisa: **Pagamento por boleto não pode ser estornado pela ParceleCart**. Para devolver
+o valor:
+
+<Steps>
+  <Step title="Combine com o pagador">
+    Confirme os dados bancários dele: banco, agência, conta e CPF ou CNPJ do titular.
+  </Step>
+  <Step title="Transfira o valor">
+    Faça um Pix ou uma TED a partir da conta do estabelecimento.
+  </Step>
+  <Step title="Guarde o comprovante">
+    Guarde o comprovante da transferência. A venda continua como paga no sistema.
+  </Step>
+</Steps>
+
+### Pix feito na maquininha
+
+O portal mostra o resumo da venda e o aviso **A devolução de Pix feito na maquininha é feita
+somente no terminal de origem.** O botão de confirmar fica desativado e nada é enviado.
+
+## Bom saber
+
+- Valem as mesmas regras do estorno no cartão: até 90 dias da data da venda, permissão
+  **Estornar vendas** e verificação em duas etapas ativa.
+- A devolução Pix não pode ser desfeita. Enquanto o banco processa, o detalhe mostra **Devolução
+  Pix em processamento** no lugar do botão.
+- Se aparecer **A devolução deste Pix não está disponível pelo portal. Fale com o suporte.**, o
+  Pix foi recebido por um banco sem devolução integrada.
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Estornar uma venda no cartão" icon="rotate-left" href="/base-de-conhecimento/vendas/estornar-venda-no-cartao">
+    O passo a passo do estorno no crédito.
+  </Card>
+  <Card title="Boleto não aparece como pago" icon="circle-question" href="/base-de-conhecimento/perguntas-frequentes/boleto-nao-aparece-como-pago">
+    Quando o pagamento ainda não foi confirmado.
+  </Card>
+</CardGroup>

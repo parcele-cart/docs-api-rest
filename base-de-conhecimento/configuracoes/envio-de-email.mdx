@@ -1,0 +1,59 @@
+---
+title: "Envio de e-mail"
+description: "Escolha se os e-mails de cobrança saem pelo servidor da ParceleCart ou pelo servidor de e-mail do seu cartório."
+icon: "envelope"
+---
+
+{/* VÍDEO: configuracoes-envio-de-email (~1:30). Entra aqui quando for gravado. */}
+
+Por padrão, a ParceleCart envia os e-mails de cobrança por você. Se o cartório quiser que eles
+saiam com o próprio endereço de e-mail como remetente, configure aqui o servidor de e-mail (SMTP)
+do cartório.
+
+## Onde fica
+
+Menu **Configurações** → **Envio de e-mail**. É a primeira seção que abre.
+
+## Passo a passo
+
+<Steps>
+  <Step title="Escolha o servidor">
+    Com **Usar o servidor de e-mail do ParceleCart** ligado, não há mais nada a fazer. Desligue para
+    usar o servidor do cartório.
+  </Step>
+  <Step title="Preencha os dados do servidor">
+    Informe **E-mail de envio**, **Senha do e-mail**, **Nome**, **Servidor**, **Porta (TLS)** e
+    **Porta (SSL)**. Todos são obrigatórios. Esses dados vêm do seu provedor de e-mail ou da equipe
+    de TI.
+  </Step>
+  <Step title="Salve">
+    Clique em **Salvar**. A mensagem **Dados alterados** confirma a gravação. **Cancelar** descarta
+    o que você mudou.
+  </Step>
+</Steps>
+
+## Bom saber
+
+- Com o servidor próprio, o e-mail da cobrança sai com o **Nome** e o **E-mail de envio** do
+  cartório como remetente. Vale também para o e-mail de parcelamento de boleto.
+- Se os dados do servidor próprio estiverem incompletos, o e-mail sai pelo servidor da ParceleCart:
+  ele não se perde.
+- Convite de usuário, recuperação de senha e outros avisos do sistema continuam saindo pela
+  ParceleCart.
+- A senha fica criptografada. Depois de salva, o campo mostra "(mantida)": deixe em branco para
+  manter a senha atual.
+- A configuração vale para a filial selecionada no topo.
+
+{/* CONFERIR: no envio, o SmtpService usa só a Porta (SSL) (port: Number(ssl)); a Porta (TLS) é
+gravada, mas não entra no envio. Confirmar se vale explicar isso ao cartório. */}
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Enviar e acompanhar" icon="paper-plane" href="/base-de-conhecimento/cobrancas/enviar-e-acompanhar">
+    Enviar a cobrança por e-mail ao pagador.
+  </Card>
+  <Card title="Personalizar o checkout" icon="palette" href="/base-de-conhecimento/configuracoes/personalizar-o-checkout">
+    A página que o pagador abre pelo e-mail.
+  </Card>
+</CardGroup>

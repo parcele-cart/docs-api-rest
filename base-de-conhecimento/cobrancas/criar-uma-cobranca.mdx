@@ -1,0 +1,82 @@
+---
+title: "Criar uma cobrança"
+description: "Gere um link de pagamento com valor, pedidos, vencimento e as formas de pagamento que o cliente pode usar."
+icon: "circle-plus"
+---
+
+{/* VÍDEO: cobrancas-criar-uma-cobranca (~2:30). Entra aqui quando for gravado. */}
+
+A cobrança é um link de pagamento que você envia ao cliente. Ele abre o link e paga com
+cartão, Pix ou boleto, conforme as formas que você liberar.
+
+## Onde fica
+
+Menu **Cobranças** → **Nova cobrança**.
+
+## Passo a passo
+
+<Steps>
+  <Step title="Abra o formulário">
+    Na tela **Cobranças**, clique em **Nova cobrança**. Abre o painel **Criar link de pagamento**.
+  </Step>
+  <Step title="Informe o valor">
+    Em **Valor do serviço**, digite o valor da cobrança. Ele precisa ser maior que zero.
+  </Step>
+  <Step title="Escolha o vencimento">
+    Em **Data de expiração**, escolha até quando o link aceita pagamento. A data não pode ser
+    anterior a hoje.
+  </Step>
+  <Step title="Adicione os pedidos">
+    Em **Pedidos da cobrança**, digite o número do pedido e tecle Tab ou Enter. Repita para incluir
+    outros. Para tirar um pedido, clique no ×. É preciso ter pelo menos um pedido.
+  </Step>
+  <Step title="Vincule o cliente (opcional)">
+    Em **Cliente (opcional)**, digite o CPF ou CNPJ e escolha o cliente na lista da Base de
+    Clientes. O checkout já abre com os dados dele preenchidos.
+  </Step>
+  <Step title="Marque as formas de pagamento">
+    Em **Métodos de pagamento do link**, combine **Cartão de Crédito** com **Boleto Bancário** e
+    **Pix QR Code**. O cartão fica sempre ativo.
+  </Step>
+  <Step title="Crie o link">
+    Clique em **Criar link de pagamento**. Aparece o aviso **Link de pagamento criado** e, quando o
+    navegador permite, o link já vai para a área de transferência, pronto para colar.
+  </Step>
+</Steps>
+
+## Bom saber
+
+- **Parcelas:** você não define o número de parcelas na cobrança. O cliente escolhe à vista ou
+  parcelado no checkout, e o máximo de parcelas segue a tabela de taxas do seu estabelecimento.
+- **Boleto:** com **Boleto Bancário** marcado, o valor mínimo é R$ 5,00.
+- Uma forma de pagamento que aparece desabilitada não está liberada para o seu estabelecimento.
+- O campo **Cliente (opcional)** só aparece para quem tem acesso ao menu **Clientes** e some quando
+  há mais de uma unidade escolhida no seletor do topo. Um cliente
+  em Blacklist pode ser escolhido, mas o portal mostra o aviso **Cliente em Blacklist neste
+  estabelecimento.**
+- Se aparecer **Não foi possível criar o link de pagamento**, leia a mensagem do aviso: ela diz o
+  que precisa ser corrigido.
+
+<Tip>
+  Quer mandar o boleto já pronto, sem o cliente escolher a forma de pagamento? Use **Gerar boleto**,
+  ao lado de **Nova cobrança**. Você preenche o valor, os pedidos e os dados do pagador (CPF ou
+  CNPJ, nome, e-mail e endereço), clica em **Gerar cobrança** e depois em **Abrir boleto em PDF**.
+  O boleto vence no mesmo dia da cobrança.
+</Tip>
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Enviar e acompanhar" icon="paper-plane" href="/base-de-conhecimento/cobrancas/enviar-e-acompanhar">
+    Mande o link por e-mail ou WhatsApp e acompanhe o status.
+  </Card>
+  <Card title="Como o pagador paga" icon="credit-card" href="/base-de-conhecimento/cobrancas/como-o-pagador-paga">
+    O que o cliente vê ao abrir o link.
+  </Card>
+  <Card title="Cadastrar um cliente" icon="user-plus" href="/base-de-conhecimento/clientes/cadastrar-um-cliente">
+    Deixe o cliente na base para vincular às cobranças.
+  </Card>
+  <Card title="Quem paga a taxa" icon="percent" href="/base-de-conhecimento/configuracoes/quem-paga-a-taxa">
+    Veja quem arca com a taxa de cada forma de pagamento.
+  </Card>
+</CardGroup>

@@ -1,0 +1,71 @@
+---
+title: "Verificação em duas etapas"
+description: "Ative o código do aplicativo autenticador, guarde os códigos de recuperação e saiba quando o portal pede o código."
+icon: "shield-halved"
+---
+
+{/* VÍDEO: comece-aqui-verificacao-em-duas-etapas (~1:30). Entra aqui quando for gravado. */}
+
+Com a verificação em duas etapas, o portal pede, além da senha, um código de 6 dígitos gerado por um aplicativo no seu celular. Ela é opcional para entrar, mas obrigatória para estornar vendas no cartão e devolver Pix.
+
+## Onde fica
+
+Menu do usuário → **Meus dados** → linha **Autenticação em duas etapas** → **Ativar**.
+
+## Passo a passo
+
+<Steps>
+  <Step title="Instale um aplicativo autenticador">
+    Clique em **Ativar**. A janela sugere **Google Authenticator**, **Authy** e **1Password**.
+    Instale um deles no celular.
+  </Step>
+  <Step title="Escaneie o QR Code">
+    No aplicativo, adicione uma conta e aponte a câmera para o QR Code. Se não conseguir, clique em
+    **Não consegue escanear? Ver a chave manual** e digite a chave no aplicativo.
+  </Step>
+  <Step title="Confirme com o código">
+    Digite os 6 dígitos que aparecem no aplicativo e clique em **Ativar**.
+  </Step>
+  <Step title="Guarde os códigos de recuperação">
+    A tela **Guarde estes códigos agora** mostra os códigos uma única vez. Use **Copiar códigos** ou
+    **Baixar arquivo**, guarde em lugar seguro e clique em **Já guardei os códigos**.
+  </Step>
+</Steps>
+
+## Quando o código é pedido
+
+- **No login**, depois da senha. Marque **Confiar neste dispositivo** para não digitar o código
+  nesse navegador por 7 dias.
+- **Ao alterar a senha** em **Meus dados**.
+- **Ao estornar uma venda no cartão ou devolver um Pix**. Aqui só vale o código atual do
+  aplicativo, não o de recuperação. Sem a verificação ativa, o portal pede para ativá-la antes.
+- **Para desativar** a proteção ou gerar códigos de recuperação novos.
+
+## Códigos de recuperação
+
+Servem para entrar se você ficar sem o celular. No login, clique em **Usar um código de recuperação**. Cada código vale uma única vez. Para uma lista nova, vá em **Gerenciar** → **Gerar novos**: os códigos antigos param de funcionar.
+
+## Bom saber
+
+- Depois de 5 códigos errados, a validação fica bloqueada por 15 minutos.
+- Ficou sem o celular e sem os códigos? Peça a um administrador do cartório para resetar a sua
+  verificação. No login seguinte, o portal sugere **Configurar agora**.
+- Para desligar, clique em **Gerenciar** → **Desativar** e confirme com o código do aplicativo.
+- Excluir chaves de API em **Configurações** também exige a verificação ativa.
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Bloquear e resetar 2FA" icon="user-lock" href="/base-de-conhecimento/usuarios-e-permissoes/bloquear-e-resetar-2fa">
+    Como o administrador reseta a verificação.
+  </Card>
+  <Card title="Estornar venda no cartão" icon="rotate-left" href="/base-de-conhecimento/vendas/estornar-venda-no-cartao">
+    Onde o código é obrigatório.
+  </Card>
+  <Card title="Meus dados e senha" icon="user" href="/base-de-conhecimento/minha-conta/meus-dados-e-senha">
+    Perfil, senha e conta Google.
+  </Card>
+  <Card title="Primeiro acesso e senha" icon="key" href="/base-de-conhecimento/comece-aqui/primeiro-acesso">
+    Crie a conta e recupere a senha.
+  </Card>
+</CardGroup>

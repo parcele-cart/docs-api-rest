@@ -1,0 +1,79 @@
+---
+title: "Como o pagador paga"
+description: "Conheça a página de pagamento que o cliente vê ao abrir o link: cartão, Pix copia e cola e boleto."
+icon: "credit-card"
+---
+
+{/* VÍDEO: cobrancas-como-o-pagador-paga (~2:00). Entra aqui quando for gravado. */}
+
+Ao abrir o link, o cliente vê a página de pagamento (checkout) com a identidade do cartório e os
+dados da cobrança. Conhecer essa tela ajuda a orientar quem liga com dúvida.
+
+## Onde fica
+
+Menu **Cobranças** → **Abrir link de pagamento** (coluna **Ações**). Abre em outra aba a mesma
+tela que o cliente vê.
+
+## Passo a passo
+
+<Steps>
+  <Step title="O cliente confere a cobrança">
+    À esquerda aparecem **Essa cobrança foi enviada por** com o nome do cartório, o **Total a
+    pagar**, o **Pedido** e **Pagável até**. Se você vinculou um cliente, aparece também
+    **Cobrança para**.
+  </Step>
+  <Step title="Escolhe como pagar">
+    Em **Como deseja pagar?**, ele escolhe **À vista** ou **Parcelado**. O parcelado mostra até
+    quantas vezes dá para dividir e só aparece quando há parcelas disponíveis no cartão.
+  </Step>
+  <Step title="Paga com cartão">
+    No parcelado, escolhe a parcela em **Como deseja parcelar?** (cada opção mostra o valor da
+    parcela e o total). À vista, escolhe **Cartão à vista**. Depois preenche **Número do cartão**,
+    **Nome impresso no cartão**, **Validade**, **Cód. segurança**, **CPF/CNPJ do portador do
+    cartão** e **E-mail**.
+  </Step>
+  <Step title="Ou paga com Pix">
+    Escolhe **Pix QR Code**, informa se quiser o **E-mail para envio do recibo** e clica em **Gerar
+    PIX QR Code**. Na tela **Escaneie para pagar**, lê o QR Code ou usa o **Código Pix copia e
+    cola** no app do banco. A confirmação é automática.
+  </Step>
+  <Step title="Ou gera o boleto">
+    Escolhe **Boleto**, preenche CPF ou CNPJ, nome, e-mail e endereço e clica em **Gerar Boleto**.
+    Na tela **Boleto gerado com sucesso**, copia a **Linha digitável do boleto** ou clica em
+    **Visualizar Boleto Bancário** para abrir o PDF.
+  </Step>
+  <Step title="Recebe o comprovante">
+    Com o pagamento confirmado, a página mostra **Pagamento confirmado** e o botão **Salvar
+    comprovante em PDF**.
+  </Step>
+</Steps>
+
+## Bom saber
+
+{/* CONFERIR: o checkout fala em "até 72 horas" e a tela de boleto aguardando fala em "até 48 horas úteis". Qual prazo vale para o texto da base? */}
+
+- **Cartão recusado:** aparece **Pagamento recusado**. O cliente pode clicar em **Tentar
+  novamente** (os dados ficam, menos o código de segurança) ou em **Pix ou Boleto**.
+- O QR Code do Pix vale até a data-limite da cobrança.
+- O boleto pode levar até 72 horas para ser confirmado. Enquanto isso, a página mostra
+  **Aguardando confirmação do boleto** e se atualiza sozinha.
+- Link cancelado ou vencido mostra **Link de pagamento cancelado ou expirado** e orienta o cliente
+  a pedir um novo link ao cartório.
+- O card **Precisa de ajuda?** abre o WhatsApp do suporte da ParceleCart.
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Personalizar o checkout" icon="palette" href="/base-de-conhecimento/configuracoes/personalizar-o-checkout">
+    Logo e cores da página de pagamento.
+  </Card>
+  <Card title="Quem paga a taxa" icon="percent" href="/base-de-conhecimento/configuracoes/quem-paga-a-taxa">
+    Por que o total pode mudar conforme a forma de pagamento.
+  </Card>
+  <Card title="Pix não confirmado" icon="circle-question" href="/base-de-conhecimento/perguntas-frequentes/pix-nao-confirmado">
+    O cliente pagou o Pix e o status não mudou.
+  </Card>
+  <Card title="Boleto não aparece como pago" icon="circle-question" href="/base-de-conhecimento/perguntas-frequentes/boleto-nao-aparece-como-pago">
+    O que conferir quando o boleto demora.
+  </Card>
+</CardGroup>

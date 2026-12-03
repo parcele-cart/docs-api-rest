@@ -1,0 +1,57 @@
+---
+title: "O estorno foi recusado"
+description: "Veja o que cada mensagem de recusa do estorno quer dizer e como resolver."
+icon: "rotate-left"
+---
+
+Você tentou estornar uma venda no cartão e o portal não aceitou, ou o botão **Estornar** nem
+aparece. A mensagem na janela **Estornar venda** diz o motivo.
+
+## Por que acontece
+
+O estorno pelo portal tem regras:
+
+- vale só para venda **Confirmada**, do tipo **LINK**, paga em **Crédito à vista** ou **Crédito
+  parcelado**;
+- o prazo é de até 90 dias da data da venda;
+- você precisa ter a verificação em duas etapas ativa e a opção **Estornar vendas** no seu grupo de
+  permissão;
+- a adquirente, que processa o cartão, também pode recusar.
+
+## Como resolver
+
+| Mensagem ou situação | O que fazer |
+| --- | --- |
+| O botão **Estornar** não aparece | Peça a quem administra os usuários para ligar **Estornar vendas** no seu grupo. |
+| "Seu perfil não tem permissão para estornar vendas." | Mesmo caso acima. |
+| **Ative a verificação em duas etapas** | Ative o 2FA em **Meus dados** e volte à venda. |
+| "Código do autenticador inválido." | Digite o código que aparece agora no seu app. Depois de 5 erros, aguarde 15 minutos. |
+| "O prazo para estornar esta venda (90 dias da data da venda) já passou." | O portal não estorna mais esta venda. Fale com o suporte. |
+| "Já existe um estorno em andamento para esta venda." | Aguarde alguns minutos antes de tentar de novo. |
+| "Esta venda já foi estornada." | Nada a fazer: a situação da venda é atualizada em instantes. |
+| "A adquirente recusou o estorno: …" | Anote o motivo que vem depois dos dois-pontos e fale com o suporte. |
+| "Não encontramos o pagamento desta venda na adquirente." | Fale com o suporte. |
+| Venda feita na maquininha | O estorno é feito somente no terminal de origem. |
+| Venda paga com boleto | Não tem estorno pela ParceleCart: devolva por transferência ao pagador. |
+
+## Bom saber
+
+- Códigos de recuperação não valem para o estorno: use o código atual do aplicativo autenticador.
+- Venda paga com Pix tem caminho próprio de devolução.
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Estornar uma venda no cartão" icon="rotate-left" href="/base-de-conhecimento/vendas/estornar-venda-no-cartao">
+    O passo a passo do estorno.
+  </Card>
+  <Card title="Devolver boleto ou Pix" icon="money-bill-transfer" href="/base-de-conhecimento/vendas/devolver-boleto-ou-pix">
+    Devolução de boleto e Pix.
+  </Card>
+  <Card title="Grupos de permissão" icon="user-shield" href="/base-de-conhecimento/usuarios-e-permissoes/grupos-de-permissao">
+    Onde fica a opção **Estornar vendas**.
+  </Card>
+  <Card title="Verificação em duas etapas" icon="shield-halved" href="/base-de-conhecimento/comece-aqui/verificacao-em-duas-etapas">
+    Ative o 2FA para poder estornar.
+  </Card>
+</CardGroup>

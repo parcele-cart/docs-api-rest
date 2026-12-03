@@ -1,0 +1,66 @@
+---
+title: "Webhook e registros de API"
+description: "Configure o webhook que avisa o seu sistema e consulte os registros de API e de webhook, com reprocessamento."
+icon: "satellite-dish"
+---
+
+{/* VÍDEO: configuracoes-webhook-e-registros-de-api (~1:45). Entra aqui quando for gravado. */}
+
+O webhook avisa o sistema do cartório quando algo acontece, como um pagamento confirmado. Os
+registros mostram cada chamada feita à API e cada envio de webhook. Quem costuma configurar é a
+equipe de TI ou a software house.
+
+## Onde fica
+
+- Menu **Configurações** → **Webhook**, para configurar.
+- Menu **Configurações** → **Logs** → **API** ou **Webhook**, para os registros.
+
+## Passo a passo
+
+<Steps>
+  <Step title="Cadastre o webhook">
+    Clique em **Configurar webhook** (ou **Adicionar webhook**, se já houver um). Escolha o
+    **Método**, informe a **URL** do seu sistema e marque os **Eventos**. Se o seu endpoint pedir
+    autenticação, use **Adicionar header**. Clique em **Cadastrar webhook**.
+  </Step>
+  <Step title="Ligue ou desligue a entrega">
+    A chave **Entrega habilitada** controla o envio. Desligada, nenhum evento sai por esse webhook.
+    Para mudar URL, eventos ou headers, clique em **Editar** e depois em **Salvar alterações**.
+  </Step>
+  <Step title="Acompanhe os envios">
+    Em **Logs** → **Webhook**, a lista mostra **Data**, **Evento**, **Tentativas**, **URL** e
+    **Status**. **Ver detalhes** abre o payload e os headers enviados.
+  </Step>
+  <Step title="Reprocesse um envio">
+    Em envio com status **Suspenso** ou **Nova tentativa**, clique em **Reprocessar**. A nova
+    tentativa aparece na lista em instantes.
+  </Step>
+  <Step title="Consulte as chamadas à API">
+    Em **Logs** → **API**, veja **Data**, **API**, **Método**, **Endpoint** e **Status** de cada
+    chamada. **Ver detalhes** mostra a **Requisição** e a **Resposta**.
+  </Step>
+</Steps>
+
+## Bom saber
+
+- Status dos envios: **Sucesso**, **Processando**, **Nova tentativa** e **Suspenso**.
+- Com mais de um webhook, cada evento é entregue em todos os que estão habilitados.
+- Os headers vão em toda entrega e ficam registrados em cada chamada. Use-os para autenticar o
+  recebimento no seu endpoint.
+- A software house vê e edita os mesmos webhooks pelo portal dela; vale a última alteração.
+- Webhook e registros pertencem a uma filial. Com a empresa inteira selecionada no topo, escolha uma
+  filial.
+- A parte técnica (eventos, formato do payload e retentativas) está nos guias de
+  [Webhooks](/guias/webhooks/visao-geral) e de
+  [histórico e reenvio](/guias/webhooks/historico-e-reenvio).
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Integração com software house" icon="plug" href="/base-de-conhecimento/configuracoes/integracao-com-software-house">
+    Autorize a empresa do seu sistema.
+  </Card>
+  <Card title="O Pix não foi confirmado" icon="qrcode" href="/base-de-conhecimento/perguntas-frequentes/pix-nao-confirmado">
+    Quando a confirmação de um pagamento demora.
+  </Card>
+</CardGroup>

@@ -1,0 +1,55 @@
+---
+title: "O Pix não foi confirmado"
+description: "Entenda por que um Pix ainda não aparece como pago e o que fazer."
+icon: "qrcode"
+---
+
+O pagador diz que pagou o Pix, mas a cobrança continua sem o status **Pago** em **Cobranças** e a
+venda não aparece em **Vendas**.
+
+## Por que acontece
+
+- **A confirmação ainda não chegou.** Quem confirma o Pix é o banco, e a baixa é automática, mas
+  nem sempre instantânea. Enquanto isso, a página de pagamento mostra **Aguardando pagamento** e se
+  atualiza sozinha.
+- **O código Pix venceu.** O QR Code e o **Código Pix copia e cola** valem até o fim do dia de
+  vencimento da cobrança. Depois disso, a cobrança passa a **Expirado** e aquele código deixa de
+  valer.
+- **O pagamento não foi concluído no banco.** O pagador leu o QR Code, mas não confirmou o Pix no
+  app do banco, ou o banco recusou. Nesse caso, não há comprovante.
+- **A cobrança foi cancelada.** Cobrança **Cancelado** não recebe mais pagamento.
+
+## Como resolver
+
+1. Abra **Cobranças** e veja o status da cobrança.
+2. Se estiver **Pendente** ou **Processando**, aguarde alguns minutos. Quando o banco confirmar, o
+   status muda para **Pago** e a venda aparece em **Vendas** como **Confirmada**.
+3. Peça o comprovante ao pagador e confira o valor e a data com os da cobrança.
+4. Se a cobrança estiver **Expirado** ou **Cancelado** e o pagador ainda não pagou, crie uma nova
+   cobrança e envie de novo.
+5. Se o pagador tem o comprovante de um Pix feito dentro do prazo e a cobrança não confirmou, fale
+   com o suporte e envie o comprovante.
+
+{/* CONFERIR: além do aviso do banco, a API tem uma rotina que busca os Pix recebidos por período
+(transactionBatch, LINK_PIX_QR_CODE_ITAU/SANTANDER) e dá baixa nos que faltaram. Não ficou claro de
+quanto em quanto tempo ela roda, por isso o artigo diz só "aguarde alguns minutos". Confirmar
+também o que acontece com um Pix pago numa cobrança já cancelada (devolução automática?). O fluxo
+de Pix pelo app do banco (ITP, prazo de 60 minutos) ficou fora do checkout novo e não entrou no
+artigo. */}
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Enviar e acompanhar" icon="paper-plane" href="/base-de-conhecimento/cobrancas/enviar-e-acompanhar">
+    Os status da cobrança.
+  </Card>
+  <Card title="Como o pagador paga" icon="credit-card" href="/base-de-conhecimento/cobrancas/como-o-pagador-paga">
+    O que o pagador vê ao pagar com Pix.
+  </Card>
+  <Card title="Encontrar uma venda" icon="magnifying-glass" href="/base-de-conhecimento/vendas/encontrar-uma-venda">
+    Procure a venda depois da confirmação.
+  </Card>
+  <Card title="Criar uma cobrança" icon="circle-plus" href="/base-de-conhecimento/cobrancas/criar-uma-cobranca">
+    Gere uma nova cobrança, se a anterior venceu.
+  </Card>
+</CardGroup>

@@ -1,0 +1,66 @@
+---
+title: "Detalhe e comprovante"
+description: "Veja todos os dados de uma venda e salve o comprovante em PDF."
+icon: "receipt"
+---
+
+{/* VÍDEO: vendas-detalhe-e-comprovante (~1:00). Entra aqui quando for gravado. */}
+
+O detalhe reúne tudo sobre uma venda: valores, taxa, dados do pagamento e o comprovante.
+Use quando o cliente pedir o comprovante ou quando precisar conferir uma venda específica.
+
+## Onde fica
+
+Menu **Vendas** → **+** na coluna **Ações** da venda.
+
+## Passo a passo
+
+<Steps>
+  <Step title="Abra o detalhe">
+    Na lista de vendas, clique no **+** da coluna **Ações**. O painel **Detalhes da venda**
+    abre ao lado, com o **Status** no topo.
+  </Step>
+  <Step title="Confira os dados da venda">
+    Em **Dados da Venda** estão o **Id da venda**, a **Data da venda**, os **Pedido(s)**, o
+    **Valor líquido**, o **Valor total**, a **Taxa aplicada**, o **Tipo da venda** e o
+    **Estabelecimento**. Em venda recusada aparecem também **Código da resposta** e
+    **Mensagem da resposta**.
+  </Step>
+  <Step title="Confira o pagamento">
+    A parte de baixo muda com a forma de pagamento: **Dados do Cartão** (titular, número do
+    cartão, bandeira, parcelas e código de autorização), **Dados do Pagamento PIX** (pagador,
+    CPF ou CNPJ, instituição financeira e **E2E Id**) ou **Dados do Pagamento Boleto** (pagador
+    e CPF ou CNPJ).
+  </Step>
+  <Step title="Salve o comprovante">
+    Clique em **Salvar comprovante em PDF**. Na venda por cobrança (tipo LINK), o comprovante
+    abre numa nova aba, onde você pode baixar ou imprimir. Na venda de maquininha, o portal
+    baixa um PDF com a via do estabelecimento e a via do cliente.
+  </Step>
+  <Step title="Compartilhe com um colega">
+    **Copiar link** copia o endereço desta venda. Quem abrir o link cai direto no detalhe.
+  </Step>
+</Steps>
+
+## Bom saber
+
+- Venda por cobrança: o botão do comprovante só aparece quando a venda está **Confirmada**.
+- Venda de maquininha (cartão ou Pix): o comprovante aparece em vendas **Confirmada** e
+  **Estornada**. Na estornada, o botão é **Salvar comprovante do estorno em PDF**. O PDF sai
+  como reimpressão.
+- A **Taxa aplicada** é a diferença entre o valor total e o valor líquido. No boleto ela
+  aparece em reais; nas demais formas, em percentual.
+- Na venda estornada, o **Valor líquido** aparece como R$ 0,00 (estornada).
+- Quem abre o link copiado precisa ter acesso àquela venda. Se não tiver, vê **Venda não
+  encontrada**.
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Encontrar uma venda" icon="magnifying-glass" href="/base-de-conhecimento/vendas/encontrar-uma-venda">
+    Busca por pedido e todos os filtros da lista.
+  </Card>
+  <Card title="Estornar uma venda no cartão" icon="rotate-left" href="/base-de-conhecimento/vendas/estornar-venda-no-cartao">
+    Devolva o valor ao cartão do cliente.
+  </Card>
+</CardGroup>

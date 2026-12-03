@@ -1,0 +1,68 @@
+---
+title: "Modelos de mensagem"
+description: "Crie, publique e teste os textos de e-mail, SMS e WhatsApp que as automações enviam aos seus pagadores."
+icon: "envelope-open-text"
+---
+
+{/* VÍDEO: automacao-modelos-de-mensagem (~1:45). Entra aqui quando for gravado. */}
+
+Os modelos de mensagem, chamados de **Templates** no portal, guardam o texto que as automações
+enviam. Cada modelo tem uma versão por canal e usa variáveis, como o nome do pagador e o valor, que
+se preenchem sozinhas no envio. Monte os modelos antes de criar uma automação.
+
+## Onde fica
+
+Menu **Automação** → **Templates**.
+
+## Passo a passo
+
+<Steps>
+  <Step title="Crie o modelo">
+    Clique em **Novo template**, preencha o **Nome** e marque os **Canais**: **E-mail**, **SMS**,
+    **WhatsApp** ou **Notificação**. Clique em **Criar template**.
+  </Step>
+  <Step title="Escreva cada canal">
+    O modelo abre com uma aba por canal. Clique em **Editar** e escreva o texto. Canal sem conteúdo
+    aparece como "sem versão"; para incluí-lo, use o botão da aba dele, como **Criar versão SMS**.
+  </Step>
+  <Step title="Use as variáveis">
+    No quadro **Variáveis**, clique primeiro no campo de texto e depois na variável: ela entra onde
+    está o cursor, como `{{primeiro_nome}}` ou `{{link_pagamento}}`. No envio, ela vira o dado real.
+  </Step>
+  <Step title="Salve e publique">
+    Clique em **Salvar**. O modelo nasce como **Rascunho**; clique em **Publicar** para ele poder
+    ser usado nas automações.
+  </Step>
+  <Step title="Envie um teste">
+    Use **Enviar teste** (na lista ou em **Mais ações**). O e-mail vai para o seu e-mail de acesso e
+    a notificação, para o seu sino. SMS e WhatsApp pedem um **Telefone com DDD**. O teste sai com
+    dados de exemplo e o assunto ganha "[Teste]".
+  </Step>
+</Steps>
+
+## Bom saber
+
+- Os modelos com o selo **Padrão ParceleCart** são só leitura. Para mudar o texto, clique em
+  **Clonar**: a cópia vira sua, como rascunho, com todos os canais.
+- Só modelo **Publicado** entra numa automação ativa. **Voltar a rascunho** tira o modelo de uso
+  até você publicar de novo.
+- Cada evento da automação preenche variáveis diferentes. "Pagamento confirmado" tem
+  `{{data_pagamento}}`, mas não tem `{{link_pagamento}}`. Se o modelo usar uma variável que o
+  evento não tem, a automação não é ativada.
+- O SMS tem até 160 caracteres por mensagem; acima disso, a operadora divide em partes. O WhatsApp
+  aceita até 1024 caracteres.
+- A versão **Notificação** aparece no sino do portal. O pagador não tem esse sino, então ela não
+  serve nas automações do estabelecimento.
+- Os modelos pertencem a uma filial. Com a empresa inteira selecionada no topo, a tela pede que
+  você escolha uma filial.
+
+## Relacionados
+
+<CardGroup cols={2}>
+  <Card title="Criar uma automação" icon="diagram-project" href="/base-de-conhecimento/automacao/criar-uma-automacao">
+    Use os modelos numa sequência de envios.
+  </Card>
+  <Card title="Enviar e acompanhar" icon="paper-plane" href="/base-de-conhecimento/cobrancas/enviar-e-acompanhar">
+    O envio das cobranças que disparam as automações.
+  </Card>
+</CardGroup>
